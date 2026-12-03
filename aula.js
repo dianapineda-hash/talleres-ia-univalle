@@ -41,7 +41,6 @@ export function hasFinishedReading(id,reading){
  const course=contenido.courses[id];if(!course)return false;
  return receivedUnits(id,Array.isArray(reading)?reading.filter(row=>row?.completed===true):[]).size===course.units.filter(unit=>!unit.pause).length;
 }
-export function finishHTML(id,name){return `<section id="workshop-finish" class="workshop-finish" aria-labelledby="finish-heading" hidden><p class="eyebrow">Recorrido finalizado</p><h2 id="finish-heading" tabindex="-1">¡Felicitaciones, ${esc(name)}!</h2><p class="lead">Has finalizado el recorrido del taller “${esc(contenido.courses[id].title)}”.</p><p>Te deseamos muchos éxitos en tus proyectos.</p><p>Pronto recibirás tu certificado de participación.</p><div class="finish-actions"><button id="continue-reading" type="button">Continuar consultando</button><a class="button button-secondary" href="index.html">Ir a los talleres</a></div></section>`;}
 
 const API='/aula/api';
 async function request(path,{method='GET',body}={}){
@@ -63,15 +62,9 @@ async function boot(){
   main.innerHTML=`<p class="eyebrow">Administración de empresas</p><h1>Talleres de IA para la investigación</h1><p class="lead">Un recorrido de lectura con casos y comentarios. Puede entrar a cualquier apartado y volver cuando lo desee. Cada apartado queda en lectura al abrirlo y se marca como finalizado cuando llega a su final en pantalla. El registro es automático; no necesita diligenciar formularios ni pulsar Guardar.</p><div class="tool-grid">${Object.entries(contenido.courses).map(([k,c])=>`<article class="tool-card"><p>Taller ${k} · 4 horas previstas</p><h2>${esc(c.title)}</h2><p>${esc(c.intro)}</p><a class="button" href="taller-${k}.html">Leer el taller ${k}</a></article>`).join('')}</div><section><h2>Cómo recorrer las lecturas</h2><p>Elija un apartado en el menú y cambie de lectura cuando lo necesite. Cada programa propone cuatro horas de consulta, incluida una pausa. Los tiempos son una orientación que puede ajustar a su ritmo.</p><p>Los casos incluyen comentarios y ejemplos para acompañar la lectura. La administración puede consultar qué apartados están en lectura y cuáles han llegado a su final en pantalla. No se evalúan respuestas ni se mide el tiempo de consulta.</p><p>Las lecturas se consultan en las páginas de sus editores. Los casos han sido creados para aprender; no representan resultados de las publicaciones recomendadas.</p></section>${resourcesHTML()}`;
   return;
  }
- const course=contenido.courses[id],opened=new Set(),pending=new Set(),completionPending=new Set(),openingErrors=new Set(),completionErrors=new Set();let pos=0,confirmedReading=[],finishShown=false,initialReadingFailed=false,generation=0,endMarker=null,endObserver=null;
+ const course=contenido.courses[id],opened=new Set(),pending=new Set(),completionPending=new Set(),openingErrors=new Set(),completionErrors=new Set();let pos=0,confirmedReading=[],initialReadingFailed=false,generation=0,endMarker=null,endObserver=null;
  try{const result=await request('/reading');if(!Array.isArray(result.reading))throw new Error('Respuesta inválida.');confirmedReading=mergeConfirmedReading([],result.reading);for(const unit of receivedUnits(id,confirmedReading))opened.add(unit);}catch{initialReadingFailed=true;}
- main.innerHTML=finishHTML(id,user.name)+`<div class="intro"><p class="eyebrow">Taller ${id} · Administración de empresas · 4 horas previstas</p><h1>${esc(course.title)}</h1><p class="lead">${esc(course.intro)}</p><p>${esc(course.outcome)}</p><details><summary>Cómo recorrer las lecturas</summary><p>Elija cualquier apartado en el menú. Cada caso incluye respuestas comentadas y un ejemplo que puede desplegar. Puede cambiar de lectura cuando lo desee, sin completar tareas.</p><p>La administración puede consultar la apertura de cada apartado y si ha llegado a su final en pantalla. Abrir un apartado no lo marca como finalizado. Este registro no evalúa comprensión. Los minutos indicados son una orientación para la consulta; no se mide el tiempo de lectura.</p></details><p class="reading-notice">Cada apartado queda en lectura al abrirlo y se marca como finalizado cuando llega a su final en pantalla. El registro es automático; no necesita diligenciar formularios ni pulsar Guardar.</p><a class="button" href="#unidad-1">Ir a la primera lectura</a></div><p id="reading-status" class="reading-status" role="status" aria-live="polite" hidden></p><div class="layout"><aside><h2>Recorrido</h2><nav id="units" aria-label="Lecturas">${navigationHTML(id)}</nav></aside><div><article id="unit"></article><nav class="next-prev" aria-label="Cambiar de lectura"><button id="previous" type="button">Anterior</button><button id="next" type="button">Continuar</button></nav></div></div>${resourcesHTML()}`;
- const showFinished=()=>{
-  if(finishShown||document.visibilityState!=='visible'||course.units[pos].pause||location.hash==='#herramientas'||!hasFinishedReading(id,confirmedReading))return;
-  finishShown=true;document.querySelector('#workshop-finish').hidden=false;
-  const heading=document.querySelector('#finish-heading');heading.focus();heading.scrollIntoView({block:'start'});
- };
- document.querySelector('#continue-reading').onclick=()=>{document.querySelector('#workshop-finish').hidden=true;const heading=document.querySelector('#unit-heading');heading.focus();heading.scrollIntoView({block:'start'});};
+ main.innerHTML=`<div class="intro"><p class="eyebrow">Taller ${id} · Administración de empresas · 4 horas previstas</p><h1>${esc(course.title)}</h1><p class="lead">${esc(course.intro)}</p><p>${esc(course.outcome)}</p><details><summary>Cómo recorrer las lecturas</summary><p>Elija cualquier apartado en el menú. Cada caso incluye respuestas comentadas y un ejemplo que puede desplegar. Puede cambiar de lectura cuando lo desee, sin completar tareas.</p><p>La administración puede consultar la apertura de cada apartado y si ha llegado a su final en pantalla. Abrir un apartado no lo marca como finalizado. Este registro no evalúa comprensión. Los minutos indicados son una orientación para la consulta; no se mide el tiempo de lectura.</p></details><p class="reading-notice">Cada apartado queda en lectura al abrirlo y se marca como finalizado cuando llega a su final en pantalla. El registro es automático; no necesita diligenciar formularios ni pulsar Guardar.</p><a class="button" href="#unidad-1">Ir a la primera lectura</a></div><p id="reading-status" class="reading-status" role="status" aria-live="polite" hidden></p><div class="layout"><aside><h2>Recorrido</h2><nav id="units" aria-label="Lecturas">${navigationHTML(id)}</nav></aside><div><article id="unit"></article><nav class="next-prev" aria-label="Cambiar de lectura"><button id="previous" type="button">Anterior</button><button id="next" type="button">Continuar</button></nav></div></div>${resourcesHTML()}`;
  const statusMessage=()=>{
   const unit=pos+1,note=document.querySelector('#reading-status');
   note.textContent=completionErrors.has(unit)?'No fue posible registrar el final de este apartado. Se volverá a intentar cuando llegue de nuevo a su final en pantalla.':openingErrors.has(unit)?'No fue posible registrar la apertura de este apartado. Se volverá a intentar cuando lo abra de nuevo.':initialReadingFailed?'No fue posible consultar el recorrido guardado. La confirmación se actualizará al registrar un apartado.':'';
@@ -81,7 +74,6 @@ async function boot(){
   if(!Array.isArray(result.reading))throw new Error('Respuesta inválida.');
   confirmedReading=mergeConfirmedReading(confirmedReading,result.reading);initialReadingFailed=false;
   for(const received of receivedUnits(id,confirmedReading))opened.add(received);
-  showFinished();
  };
  const recordOpening=async()=>{
   const unit=pos+1;
@@ -110,13 +102,12 @@ async function boot(){
   const u=course.units[pos];
   document.querySelector('#unit').innerHTML=unitHTML(id,pos)+(u.pause?'':`<div id="reading-end" class="reading-end" data-reading-unit="${pos+1}" aria-hidden="true"></div>`);
   statusMessage();
-  if(u.pause)document.querySelector('#workshop-finish').hidden=true;
   document.querySelectorAll('[data-unit]').forEach(a=>{if(Number(a.dataset.unit)===pos)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
   document.querySelector('#previous').disabled=pos===0;
   document.querySelector('#next').textContent=pos===course.units.length-1?'Ir a los recursos':'Continuar';
   const play=document.querySelector('#play-video');if(play)play.onclick=()=>{const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+play.dataset.youtube;frame.title=contenido.videos[u.video].title;frame.allowFullscreen=true;frame.referrerPolicy='no-referrer';document.querySelector('#video-frame').replaceChildren(frame);play.hidden=true;};
   if(focus){const h=document.querySelector('#unit-heading');h.focus();h.scrollIntoView({block:'start'});}
-  showFinished();void recordOpening();
+  void recordOpening();
   if(!u.pause){
    endMarker=document.querySelector('#reading-end');
    const marker=endMarker,unit=pos+1,observedGeneration=generation;
@@ -127,7 +118,7 @@ async function boot(){
  document.querySelector('#previous').onclick=()=>{location.hash='unidad-'+pos};
  document.querySelector('#next').onclick=()=>{location.hash=pos===course.units.length-1?'herramientas':'unidad-'+(pos+2)};
  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#unidad-'))show(true);});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){showFinished();void recordOpening();checkCurrentEnd();}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){void recordOpening();checkCurrentEnd();}});
  if(typeof IntersectionObserver!=='function'){window.addEventListener('scroll',checkCurrentEnd,{passive:true});window.addEventListener('resize',checkCurrentEnd);}
  show(location.hash.startsWith('#unidad-'));
  if(initialReadingFailed)statusMessage();

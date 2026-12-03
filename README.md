@@ -24,7 +24,7 @@ La tabla workshop_reading conserva una fila por participante, taller y apartado,
 
 La administración gestiona las cuentas y muestra seis contenidos por taller como Finalizado, En lectura o Pendiente. El taller aparece Finalizado cuando sus seis contenidos tienen completed=true; la pausa no forma parte del cálculo. Las aperturas anteriores permanecen En lectura y no se convierten automáticamente en finalización. La constancia no evalúa aprendizaje ni acredita tiempo cursado. La duración de cuatro horas describe el programa.
 
-Al confirmarse la finalización de los seis contenidos de un taller, el participante ve una pantalla de felicitación con el aviso de que recibirá su certificado de participación. El envío del certificado corresponde a la administración; la aplicación no envía correos ni emite certificados automáticamente.
+Al confirmarse la finalización de los seis contenidos, el estado del taller queda disponible en administración. El participante continúa consultando las lecturas y los recursos sin una pantalla de cierre. La aplicación no envía correos ni emite certificados automáticamente.
 
 Los datos históricos que pudieran existir en la tabla de progreso no se consultan ni se modifican con este cambio. Los proveedores de alojamiento pueden conservar registros técnicos ajenos a las tablas del aula.
 
