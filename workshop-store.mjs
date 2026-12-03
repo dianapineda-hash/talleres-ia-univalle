@@ -26,7 +26,7 @@ export class WorkshopStore {
   for(const file of files){const source=await fs.readFile(new URL(file,directory),'utf8');statements.push(...source.split(';').map(s=>s.trim()).filter(Boolean));}
   await this.sql.transaction(statements.map(s=>this.sql.query(s,[])));
  }
- async ready(){await this.sql.query('SELECT id, email FROM workshop_users LIMIT 1',[]);}
+ async ready(){await this.sql.query('SELECT id, email FROM workshop_users LIMIT 1',[]);await this.sql.query('SELECT course, unit FROM workshop_reading LIMIT 1',[]);}
  async findUser(username){return (await this.sql.query(`SELECT ${userColumns} FROM workshop_users WHERE username=$1`,[String(username).trim().toLowerCase()]))[0]||null;}
  async userById(id){return (await this.sql.query(`SELECT ${userColumns} FROM workshop_users WHERE id=$1`,[id]))[0]||null;}
  async listStudents(){return this.sql.query(`SELECT ${publicColumns} FROM workshop_users WHERE role='student' ORDER BY lower(name), username`,[]);}
@@ -40,6 +40,11 @@ export class WorkshopStore {
   const keys=Object.keys(patch);if(!keys.length||keys.some(k=>!Object.hasOwn(userChanges,k)))throw new Error('Cambio de cuenta no permitido.');
   const sets=keys.map((k,i)=>`${userChanges[k]}=$${i+2}`).join(', ');
   return (await this.sql.query(`UPDATE workshop_users SET ${sets} WHERE id=$1 RETURNING ${userColumns}`,[id,...keys.map(k=>patch[k])]))[0]||null;
+ }
+ async reading(userId){return this.sql.query('SELECT course, unit FROM workshop_reading WHERE user_id=$1 ORDER BY course, unit',[userId]);}
+ async markReading(userId,course,unit){
+  if(![1,2].includes(course)||!Number.isInteger(unit)||unit<1||unit>7||unit===4)throw Object.assign(new Error('Apartado de lectura no válido.'),{status:400});
+  return (await this.sql.query('INSERT INTO workshop_reading(user_id,course,unit) VALUES($1,$2,$3) ON CONFLICT(user_id,course,unit) DO NOTHING RETURNING course, unit',[userId,course,unit]))[0]||null;
  }
  async progress(userId){return this.sql.query(`SELECT ${progressColumns} FROM workshop_progress WHERE user_id=$1 ORDER BY course, unit`,[userId]);}
  async saveProgress(userId,course,unit,patch){

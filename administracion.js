@@ -1,7 +1,41 @@
 import {apiRequest, escapeHTML as esc} from './acceso.js';
+import {contenido} from './aula-contenido.js';
+
+export function readingSummary(student, courseId) {
+  const course = contenido.courses[courseId];
+  if (!course) throw new Error('Taller desconocido.');
+  const opened = new Set((Array.isArray(student.reading) ? student.reading : [])
+    .filter(item => item && String(item.course) === String(courseId) && Number.isInteger(item.unit))
+    .map(item => item.unit));
+  const items = course.units.map((unit,index) => ({unit:index+1,title:unit.title,pause:!!unit.pause,opened:opened.has(index+1)})).filter(item => !item.pause);
+  const count = items.filter(item => item.opened).length;
+  return {courseId:String(courseId),title:course.title,items,count,total:items.length,status:count === items.length ? 'Recepción completa' : count > 0 ? 'Recepción parcial' : 'Sin aperturas'};
+}
+
+export function csvCell(value) {
+  let text = String(value ?? '');
+  if (/^[\s\uFEFF]*[=+@-]/u.test(text) || /^[\t\r\n]/.test(text)) text = "'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+
+export function receiptCSV(student) {
+  const rows = [['Estudiante','Usuario','Correo','Taller','Nombre del taller','Apartado','Contenido','Estado de apertura']];
+  for (const courseId of Object.keys(contenido.courses)) {
+    const summary = readingSummary(student,courseId);
+    for (const item of summary.items) rows.push([student.name,student.username,student.email ?? '',courseId,summary.title,item.unit,item.title,item.opened ? 'Abierto' : 'Pendiente']);
+  }
+  return '\uFEFF'+rows.map(row => row.map(csvCell).join(';')).join('\r\n');
+}
+
+function receptionHTML(student) {
+  return `<h2>Constancia de recepción de contenidos</h2><p>El estado registra la apertura de cada apartado desde la cuenta; no evalúa aprendizaje.</p>${Object.keys(contenido.courses).map(courseId => {
+    const summary = readingSummary(student,courseId);
+    return `<section class="report-course"><p class="eyebrow">Taller ${esc(courseId)}</p><h2>${esc(summary.title)}</h2><p><strong>${esc(summary.status)}</strong></p><p>${summary.count} de ${summary.total} apartados abiertos.</p><div class="table-wrap"><table><caption>Recepción de contenidos</caption><thead><tr><th scope="col">Apartado</th><th scope="col">Contenido</th><th scope="col">Estado</th></tr></thead><tbody>${summary.items.map(item => `<tr><th scope="row">${item.unit}</th><td>${esc(item.title)}</td><td>${item.opened ? 'Abierto' : 'Pendiente'}</td></tr>`).join('')}</tbody></table></div></section>`;
+  }).join('')}`;
+}
 
 export function accountHTML(student) {
-  return `<div class="report-identity"><h2>${esc(student.name)}</h2><p>Usuario: <strong>${esc(student.username)}</strong></p><p>Correo: ${esc(student.email || 'No registrado')}</p><p>Cuenta: ${student.active ? 'activa' : 'desactivada'}.</p><p>Cambio de contraseña pendiente: ${student.mustChangePassword ? 'Sí' : 'No'}.</p></div><div class="admin-actions no-print"><button type="button" id="reset-password" class="secondary">Restablecer contraseña</button><button type="button" id="toggle-active" class="secondary">${student.active ? 'Desactivar' : 'Activar'} cuenta</button></div>`;
+  return `<div class="print-only"><img src="media/logo-univalle.jpg" alt="Universidad del Valle" width="424" height="51"><p>IA Hub · Talleres para investigadores</p></div><div class="report-identity"><h2>${esc(student.name)}</h2><p>Usuario: <strong>${esc(student.username)}</strong></p><p>Correo: ${esc(student.email || 'No registrado')}</p><p class="no-print">Cuenta: ${student.active ? 'activa' : 'desactivada'}.</p><p class="no-print">Cambio de contraseña pendiente: ${student.mustChangePassword ? 'Sí' : 'No'}.</p></div><div class="admin-actions no-print"><button type="button" id="print-reception">Imprimir o guardar PDF</button><button type="button" id="export-reception" class="secondary">Descargar CSV</button><button type="button" id="reset-password" class="secondary">Restablecer contraseña</button><button type="button" id="toggle-active" class="secondary">${student.active ? 'Desactivar' : 'Activar'} cuenta</button></div><p class="aside no-print">Para guardar la constancia en PDF, elija esa opción en la ventana de impresión. Desactive «Encabezados y pies de página» para excluir la fecha y la dirección web que añade el navegador.</p>${receptionHTML(student)}`;
 }
 
 async function startAdmin() {
@@ -48,26 +82,31 @@ async function startAdmin() {
   document.querySelector('#student-search').addEventListener('input',renderList);
   document.querySelector('#refresh-students').addEventListener('click',async event=>{
     event.currentTarget.disabled=true;
-    try{await refresh();message('Cuentas actualizadas.')}catch(error){showError(error)}finally{document.querySelector('#refresh-students').disabled=false;}
+    try{await refresh();message('Recepción de contenidos actualizada.')}catch(error){showError(error)}finally{document.querySelector('#refresh-students').disabled=false;}
   });
   document.querySelector('#student-form').addEventListener('submit',async event=>{
     event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;hideCredential();
     try{
       const {user,password}=await apiRequest('/admin/students',{method:'POST',body:{username:document.querySelector('#student-username').value.trim().toLowerCase(),name:document.querySelector('#student-name').value.trim(),email:document.querySelector('#student-email').value.trim() || null}});
       selectedId=user.id;form.reset();showCredential(user,password);message('Cuenta creada. Entregue la contraseña temporal al estudiante.');
-      try{await refresh()}catch{message('La cuenta fue creada. Pulse «Actualizar cuentas» para consultar la lista.',true)}
+      try{await refresh()}catch{message('La cuenta fue creada. Pulse «Actualizar recepción» para consultar la lista.',true)}
     }catch(error){showError(error)}finally{button.disabled=false;}
   });
   account.addEventListener('click',async event=>{
     const button=event.target.closest('button');if(!button)return;
     const student=students.find(item=>String(item.id)===String(selectedId));if(!student)return;
+    if(button.id==='print-reception'){window.print();return;}
+    if(button.id==='export-reception'){
+      const url=URL.createObjectURL(new Blob([receiptCSV(student)],{type:'text/csv;charset=utf-8;'}));
+      const anchor=document.createElement('a');anchor.href=url;anchor.download='recepcion-contenidos-'+student.username.replace(/[^a-z0-9._-]/gi,'_')+'.csv';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+    }
     if(button.id==='reset-password'){
       if(!window.confirm('¿Restablecer la contraseña de '+student.name+'? La persona deberá ingresar con una contraseña temporal y cambiarla.'))return;
       button.disabled=true;hideCredential();
       try{
         const {password}=await apiRequest('/admin/students/'+encodeURIComponent(student.id)+'/reset',{method:'POST',body:{}});
         showCredential(student,password);message('Contraseña restablecida. Entregue la contraseña temporal al estudiante.');
-        try{await refresh()}catch{message('La contraseña fue restablecida. Pulse «Actualizar cuentas» para consultar el estado.',true)}
+        try{await refresh()}catch{message('La contraseña fue restablecida. Pulse «Actualizar recepción» para consultar el estado.',true)}
       }catch(error){showError(error)}finally{button.disabled=false;}
     }
     if(button.id==='toggle-active'){

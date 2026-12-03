@@ -16,13 +16,15 @@ Rama desplegada del aula: codex/aula-con-acceso. El sitio estático conserva mai
 
 La administradora crea participantes con nombre, correo y usuario. El panel genera una contraseña temporal que debe cambiarse al ingresar. Permite restablecer contraseñas y desactivar cuentas. No hay registro abierto. Las contraseñas emplean scrypt con sal por cuenta. La cookie es HttpOnly, Secure en producción y SameSite=Strict. Las sesiones caducan y se invalidan al cambiar contraseña o desactivar la cuenta.
 
-## Recorridos de lectura
+## Recepción de contenidos
 
-El aula no guarda las consultas de apartados, respuestas, marcas de realización ni duración. Los casos y sus explicaciones se presentan como material de lectura. Se mantienen los audios, vídeos y referencias, sin formularios de respuesta ni controles de realización.
+Los casos y sus explicaciones se presentan como material de lectura, sin formularios de respuesta ni controles de realización. La apertura de cada apartado con la página visible se registra automáticamente en la cuenta. Se excluye la pausa. El participante no necesita pulsar Guardar ni entregar tareas.
 
-Las rutas anteriores /api/progress y /api/pulse devuelven 410 a las cuentas autenticadas para impedir que pestañas antiguas envíen seguimiento. El cliente no usa pulsos, temporizadores de actividad ni almacenamiento del navegador. Las cuentas y sesiones de acceso siguen funcionando.
+La tabla workshop_reading conserva una fila por participante, taller y apartado abierto, sin fechas, horarios ni duración. GET /api/reading consulta las aperturas de la cuenta; POST /api/reading registra una apertura de forma idempotente. El servidor valida el apartado y obtiene la identidad de la sesión. Las rutas anteriores /api/progress y /api/pulse siguen devolviendo 410. No se usan pulsos ni almacenamiento del navegador.
 
-La administración gestiona las cuentas. No muestra historial de lectura ni informes de avance. La duración de cuatro horas describe el programa y no acredita tiempo cursado. El aula no emite certificados.
+La administración gestiona las cuentas y muestra seis contenidos por taller como Abierto o Pendiente. Recepción completa significa que se abrieron los seis contenidos; la pausa no forma parte del cálculo. La constancia refleja aperturas desde la cuenta y no evalúa aprendizaje ni acredita tiempo cursado. La duración de cuatro horas describe el programa.
+
+Al confirmarse las seis aperturas de un taller, el participante ve una pantalla de felicitación con el aviso de que recibirá su certificado de participación. El envío del certificado corresponde a la administración; la aplicación no envía correos ni emite certificados automáticamente.
 
 Los datos históricos que pudieran existir en la tabla de progreso no se consultan ni se modifican con este cambio. Los proveedores de alojamiento pueden conservar registros técnicos ajenos a las tablas del aula.
 
@@ -30,7 +32,7 @@ Los datos históricos que pudieran existir en la tabla de progreso no se consult
 
 Configure WORKSHOP_DATABASE_URL como secreto de Render, WORKSHOP_ORIGIN como origen autorizado y NODE_ENV=production. No se conservan avances en el disco del servidor ni en almacenamiento del navegador. La base pertenece al proyecto talleres-ia-univalle de Neon, con ramas separadas de producción y validación.
 
-La migración está en migrations/001-workshops.sql. workshop-provision.mjs recibe configuración por entrada protegida para preparar el esquema, validar persistencia en una rama de prueba o crear la primera administradora. No ejecute pruebas con personas ficticias en producción. El archivo de credenciales generado se excluye de Git.
+Las migraciones numeradas están en migrations/ y se aplican en orden. workshop-provision.mjs recibe configuración por entrada protegida para preparar el esquema, validar persistencia en una rama de prueba o crear la primera administradora. No ejecute pruebas con personas ficticias en producción. El archivo de credenciales generado se excluye de Git.
 
 El proceso utiliza una instancia. Reiniciar exige ingresar de nuevo y conserva las cuentas. Una caída de la base impide autenticar. El panel de cuentas exige administración.
 

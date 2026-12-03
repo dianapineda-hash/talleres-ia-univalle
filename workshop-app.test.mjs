@@ -11,12 +11,14 @@ const initial='Clave de prueba para talleres 7341';
 const changed='Otra clave de prueba para talleres 9264';
 const copy=value=>structuredClone(value);
 class MemoryStore{
- constructor(users){this.users=new Map(users.map(u=>[u.id,copy(u)]));this.records=new Map();this.progressCalls={read:0,write:0,seconds:0};this.failRead=false}
+ constructor(users){this.users=new Map(users.map(u=>[u.id,copy(u)]));this.records=new Map();this.progressCalls={read:0,write:0,seconds:0};this.readings=new Map();this.readingCalls={read:0,write:0};this.failReadingRead=false;this.failReadingWrite=false;this.failRead=false}
  async findUser(username){if(this.failRead)throw Error('PRIVATE DATABASE ERROR');return copy([...this.users.values()].find(u=>u.username===username))}
  async userById(id){if(this.failRead)throw Error('PRIVATE DATABASE ERROR');return copy(this.users.get(id))}
  async listStudents(){return copy([...this.users.values()].filter(u=>u.role==='student'))}
  async createUser(user){this.users.set(user.id,copy(user));return copy(user)}
  async updateUser(id,patch){Object.assign(this.users.get(id),copy(patch));return this.userById(id)}
+ async reading(id){this.readingCalls.read++;if(this.failReadingRead)throw Error('PRIVATE READING ERROR');return copy([...this.readings.values()].filter(r=>r.userId===id).sort((a,b)=>a.course-b.course||a.unit-b.unit))}
+ async markReading(id,course,unit){this.readingCalls.write++;if(this.failReadingWrite)throw Error('PRIVATE READING ERROR');const key=[id,course,unit].join(':');if(!this.readings.has(key))this.readings.set(key,{userId:id,course,unit});return copy(this.readings.get(key))}
  async progress(){this.progressCalls.read++;throw Error('Learning records must not be read');}
  async saveProgress(){this.progressCalls.write++;throw Error('Learning records must not be written');}
  async addSeconds(){this.progressCalls.seconds++;throw Error('Learning duration must not be recorded');}
@@ -34,7 +36,8 @@ async function fixture(){
   {id:'student-3',username:'temporal',name:'Ingreso temporal',role:'student',active:true,mustChangePassword:true,version:1,...credentials}
  ];
  const store=new MemoryStore(users);let time=1000;
- const app=createWorkshopApp({store,root,clock:()=>time});
+ const courses={1:{units:Array.from({length:7},(_,i)=>({pause:i===3}))},2:{units:Array.from({length:7},(_,i)=>({pause:i===3}))}};
+ const app=createWorkshopApp({store,root,courses,clock:()=>time});
  const server=http.createServer(async(req,res)=>{if(!await app.handle(req,res,new URL(req.url,'http://localhost'))){res.writeHead(404);res.end('Not here')}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
  async function request(route,{method='GET',body,cookie,headers={},raw}={}){
@@ -42,7 +45,7 @@ async function fixture(){
   const data=response.headers.get('content-type')?.includes('application/json')?await response.json():await response.text();return {status:response.status,headers:response.headers,data,cookie:response.headers.get('set-cookie')?.split(';')[0]};
  }
  const login=async(username='profesor',password=initial)=>request('/aula/api/login',{method:'POST',body:{username,password}});
- return {root,store,app,request,login,setTime:v=>{time=v},advance:v=>{time+=v},async close(){app.close();await new Promise(resolve=>server.close(resolve));const resolved=path.resolve(root);if(path.dirname(resolved)!==path.resolve(os.tmpdir())||!path.basename(resolved).startsWith('aula-app-test-'))throw Error('Unexpected test directory');await fs.rm(resolved,{recursive:true,force:true});assert.deepEqual(store.progressCalls,{read:0,write:0,seconds:0})}};
+ return {root,store,app,courses,request,login,setTime:v=>{time=v},advance:v=>{time+=v},async close(){app.close();await new Promise(resolve=>server.close(resolve));const resolved=path.resolve(root);if(path.dirname(resolved)!==path.resolve(os.tmpdir())||!path.basename(resolved).startsWith('aula-app-test-'))throw Error('Unexpected test directory');await fs.rm(resolved,{recursive:true,force:true});assert.deepEqual(store.progressCalls,{read:0,write:0,seconds:0})}};
 }
 
 test('Acceso privado, funciones separadas y cambio de contraseña temporal',async()=>{
@@ -58,7 +61,7 @@ test('Acceso privado, funciones separadas y cambio de contraseña temporal',asyn
   const temp=await f.login('temporal');assert.equal(temp.data.user.mustChangePassword,true);
   assert.equal((await f.request('/aula/index.html',{cookie:temp.cookie})).status,303);
   assert.equal((await f.request('/aula/taller-2.html',{cookie:temp.cookie})).headers.get('location'),'/aula/acceso.html?next='+encodeURIComponent('/aula/taller-2.html'));
-  const retired=await f.request('/aula/api/progress',{cookie:temp.cookie});assert.equal(retired.status,410);assert.match(retired.data.error,/sin registro/);
+  const retired=await f.request('/aula/api/progress',{cookie:temp.cookie});assert.equal(retired.status,410);assert.match(retired.data.error,/registro anterior/);
   const newPassword=await f.request('/aula/api/password',{cookie:temp.cookie,method:'POST',body:{current:initial,password:changed}});assert.equal(newPassword.status,200);assert.equal(newPassword.data.user.mustChangePassword,false);
   assert.equal((await f.request('/aula/api/session',{cookie:temp.cookie})).data.user,null);assert.equal((await f.request('/aula/index.html',{cookie:newPassword.cookie})).status,200);
   assert.equal((await f.login('temporal',initial)).status,401);assert.equal((await f.login('temporal',changed)).status,200);
@@ -99,7 +102,7 @@ test('Correo opcional normalizado y validado, sin modificar el ingreso por usuar
  }finally{await f.close()}
 });
 
-test('Recorrido de lectura y administración sin consultas ni escrituras de avance',async()=>{
+test('Recorrido y administración mantienen desactivado el historial anterior',async()=>{
  const f=await fixture();try{
   f.store.records.set('legacy-record',{userId:'student-1',course:1,unit:3,seconds:420,answer:1,completed:true});
   const original=copy([...f.store.records]);
@@ -109,7 +112,7 @@ test('Recorrido de lectura y administración sin consultas ni escrituras de avan
    assert.equal((await f.request('/aula/api/session',{cookie})).status,200);
   }
   const accounts=await f.request('/aula/api/admin/students',{cookie:admin.cookie});assert.equal(accounts.status,200);assert.equal(accounts.data.students.length,3);
-  assert.ok(accounts.data.students.every(user=>!Object.hasOwn(user,'progress')));assert.doesNotMatch(JSON.stringify(accounts.data),/"(?:seconds|answer|completed|opened|explained)"/);
+  assert.ok(accounts.data.students.every(user=>!Object.hasOwn(user,'progress')));assert.ok(accounts.data.students.every(user=>Array.isArray(user.reading)&&user.reading.length===0));assert.equal(f.store.readingCalls.write,0);assert.doesNotMatch(JSON.stringify(accounts.data),/"(?:seconds|answer|completed|opened|explained)"/);
   assert.equal((await f.request('/aula/seguimiento.js',{cookie:member.cookie})).status,404);
   assert.deepEqual(f.store.progressCalls,{read:0,write:0,seconds:0});assert.deepEqual([...f.store.records],original);
  }finally{await f.close()}
@@ -127,11 +130,53 @@ test('Las rutas anteriores devuelven 410 y no permiten que clientes antiguos reg
     ['/aula/api/pulse',{method:'POST',body:{course:1,unit:1,active:false,tabId:'other-tab-123',userId:'student-2'}}]
    ];
    const results=await Promise.all(requests.map(([route,options])=>f.request(route,{...options,cookie:user.cookie})));
-   for(const result of results){assert.equal(result.status,410);assert.match(result.data.error,/recorrido de lectura sin registro/);assert.deepEqual(Object.keys(result.data),['error'])}
+   for(const result of results){assert.equal(result.status,410);assert.match(result.data.error,/registro anterior/);assert.deepEqual(Object.keys(result.data),['error'])}
   }
   assert.equal((await f.request('/aula/api/progress')).status,401);
   assert.equal((await f.request('/aula/api/pulse',{method:'POST',body:{course:1,unit:1,active:true,tabId:'no-login-123'}})).status,401);
   assert.deepEqual(f.store.progressCalls,{read:0,write:0,seconds:0});assert.deepEqual([...f.store.records],original);
+ }finally{await f.close()}
+});
+
+test('Apartados recibidos por participante, navegación libre e idempotencia',async()=>{
+ const f=await fixture();try{
+  assert.equal((await f.request('/aula/api/reading')).status,401);
+  assert.equal((await f.request('/aula/api/reading',{method:'POST',body:{course:2,unit:7}})).status,401);
+  const member=await f.login(),other=await f.login('profesora'),temporary=await f.login('temporal');
+  assert.equal((await f.request('/aula/api/reading',{cookie:temporary.cookie})).status,403);
+  assert.equal((await f.request('/aula/api/reading',{method:'POST',cookie:temporary.cookie,body:{course:1,unit:1}})).status,403);
+  const post=body=>f.request('/aula/api/reading',{method:'POST',cookie:member.cookie,body});
+  const first=await post({course:2,unit:7});assert.equal(first.status,200);assert.deepEqual(first.data,{reading:[{course:2,unit:7}]});
+  const repeats=await Promise.all(Array.from({length:3},()=>post({course:2,unit:7})));assert.ok(repeats.every(r=>r.status===200&&r.data.reading.length===1));assert.equal(f.store.readings.size,1);
+  assert.deepEqual((await post({course:1,unit:1})).data,{reading:[{course:1,unit:1},{course:2,unit:7}]});
+  assert.deepEqual((await f.request('/aula/api/reading',{cookie:other.cookie})).data,{reading:[]});
+  const result=await f.request('/aula/api/reading',{cookie:member.cookie});assert.deepEqual(result.data,{reading:[{course:1,unit:1},{course:2,unit:7}]});
+  assert.doesNotMatch(JSON.stringify(result.data),/userId|seconds|timestamp|createdAt|completed|answer|duration|date|time/);
+  const admin=await f.login('administradora'),accounts=await f.request('/aula/api/admin/students',{cookie:admin.cookie});
+  assert.deepEqual(accounts.data.students.find(s=>s.id==='student-1').reading,[{course:1,unit:1},{course:2,unit:7}]);assert.deepEqual(accounts.data.students.find(s=>s.id==='student-2').reading,[]);
+  assert.equal((await f.request('/aula/api/admin/students',{cookie:member.cookie})).status,403);
+  assert.equal((await f.request('/aula/api/reading',{method:'PATCH',cookie:member.cookie,body:{course:1,unit:1}})).status,405);
+  assert.equal(f.store.records.size,0);
+ }finally{await f.close()}
+});
+
+test('Recepción valida contenido, excluye la pausa y rechaza campos de seguimiento',async()=>{
+ const f=await fixture();try{
+  const member=await f.login();const post=(body,headers)=>f.request('/aula/api/reading',{method:'POST',cookie:member.cookie,body,headers});
+  for(const body of [{course:1,unit:4},{course:2,unit:4},{course:3,unit:1},{course:'1',unit:1},{course:1,unit:'1'},{course:1,unit:0},{course:1,unit:8},{course:1,unit:1.5},{course:1},{unit:1},{course:1,unit:1,userId:'student-2'},{course:1,unit:1,seconds:99},{course:1,unit:1,completed:true},{course:1,unit:1,answer:0},{course:1,unit:1,createdAt:'now'}])assert.equal((await post(body)).status,400,JSON.stringify(body));
+  f.courses[1].units[4].pause=true;assert.equal((await post({course:1,unit:5})).status,400);f.courses[1].units[5]=null;assert.equal((await post({course:1,unit:6})).status,400);
+  assert.equal((await post({course:1,unit:1},{Origin:'https://external.test'})).status,403);assert.equal((await post({course:1,unit:1},{'Content-Type':'text/plain'})).status,415);
+  assert.equal(f.store.readings.size,0);assert.equal(f.store.readingCalls.write,0);
+  const admin=await f.login('administradora');await f.request('/aula/api/admin/students/student-1',{method:'PATCH',cookie:admin.cookie,body:{active:false}});assert.equal((await post({course:1,unit:1})).status,401);
+ }finally{await f.close()}
+});
+
+test('Un fallo de persistencia de recepción no acredita el apartado',async()=>{
+ const f=await fixture();try{
+  const member=await f.login();f.store.failReadingWrite=true;
+  const failed=await f.request('/aula/api/reading',{method:'POST',cookie:member.cookie,body:{course:1,unit:1}});assert.equal(failed.status,503);assert.ok(!JSON.stringify(failed.data).includes('PRIVATE'));assert.equal(f.store.readings.size,0);
+  f.store.failReadingWrite=false;f.store.failReadingRead=true;assert.equal((await f.request('/aula/api/reading',{cookie:member.cookie})).status,503);
+  assert.equal((await f.request('/aula/taller-1.html',{cookie:member.cookie})).status,200);
  }finally{await f.close()}
 });
 

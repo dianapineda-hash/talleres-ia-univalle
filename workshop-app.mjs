@@ -19,9 +19,9 @@ function optionalEmail(value){
  if(email.length>254||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw problem(400,'Use un correo electrónico válido de hasta 254 caracteres.');
  return email;
 }
-/** Account-protected reading routes, without learning activity records. */
-export function createWorkshopApp({store,root,production=false,origin,clock=()=>performance.now(),allowedFiles=defaultPrivateFiles}){
- if(!store||!root)throw new Error('Workshop account store and private root are required.');
+/** Account-protected reading routes. Consulted sections have no scores or timing. */
+export function createWorkshopApp({store,root,courses,production=false,origin,clock=()=>performance.now(),allowedFiles=defaultPrivateFiles}){
+ if(!store||!root||!courses)throw new Error('Workshop account store, private root and course contents are required.');
  const privateRoot=path.resolve(root),privateFiles=new Set(allowedFiles);
  const sessions=new Map(),attempts=new Map(),locks=new Map();
  const configuredOrigin=origin||(production?'https://aula-ia-univalle.onrender.com':null);
@@ -68,6 +68,16 @@ export function createWorkshopApp({store,root,production=false,origin,clock=()=>
  function requireUser(active){if(!active)throw problem(401,'Ingrese con su usuario y contraseña.');}
  function requireReady(active){requireUser(active);if(active.user.mustChangePassword)throw problem(403,'Cambie su contraseña temporal para continuar.','PASSWORD_CHANGE_REQUIRED');}
  function requireAdmin(active){requireReady(active);if(active.user.role!=='admin')throw problem(403,'Esta función corresponde a la administración.');}
+ async function requireCurrent(active){
+  const current=await store.userById(active.user.id),entry=sessions.get(active.key);
+  if(!entry||entry.expires<=now()||!current?.active||current.version!==active.user.version)throw problem(401,'Ingrese nuevamente.');
+  requireReady({user:current});
+ }
+ function isReadingUnit(course,unit){
+  if(![1,2].includes(course)||!Number.isInteger(unit)||unit<1||unit>7)return false;
+  const entry=courses[course]?.units?.[unit-1];return !!entry&&!entry.pause&&unit!==4;
+ }
+ async function reading(userId){return (await store.reading(userId)).map(row=>({course:Number(row.course),unit:Number(row.unit)})).filter(row=>isReadingUnit(row.course,row.unit));}
  const forgetUser=id=>{for(const [key,entry]of sessions)if(entry.userId===id)sessions.delete(key);};
  async function student(id){const found=await store.userById(id);if(!found||found.role!=='student')throw problem(404,'Participante no encontrado.');return found;}
  async function serve(req,res,file,active){
@@ -117,7 +127,7 @@ export function createWorkshopApp({store,root,production=false,origin,clock=()=>
     if(route.startsWith('/api/admin/')){
      requireAdmin(active);
      if(req.method==='GET'&&route==='/api/admin/students'){
-      const students=(await store.listStudents()).filter(user=>user.role==='student').map(user=>({...userView(user),active:!!user.active}));reply(res,200,{students});return true;
+      const students=[];for(const user of await store.listStudents()){if(user.role!=='student')continue;students.push({...userView(user),active:!!user.active,reading:await reading(user.id)})}reply(res,200,{students});return true;
      }
      if(req.method==='POST'&&route==='/api/admin/students'){
       rate(req,'create',50);const data=await read(req,['username','name','email']);
@@ -140,9 +150,17 @@ export function createWorkshopApp({store,root,production=false,origin,clock=()=>
      throw problem(404,'Ruta no encontrada.');
     }
     if(route==='/api/progress'||route==='/api/pulse'){
-     requireUser(active);reply(res,410,{error:'El taller ofrece un recorrido de lectura sin registro. El seguimiento de actividades ya no está disponible.'});return true;
+     requireUser(active);reply(res,410,{error:'El registro anterior de respuestas y duración ya no está disponible.'});return true;
     }
     requireReady(active);
+    if(req.method==='GET'&&route==='/api/reading'){reply(res,200,{reading:await reading(active.user.id)});return true}
+    if(req.method==='POST'&&route==='/api/reading'){
+     const data=await read(req,['course','unit']);
+     if(!isReadingUnit(data.course,data.unit))throw problem(400,'Elija un apartado de lectura del taller. La pausa no se registra.');
+     await locked(active.user.id,async()=>{await requireCurrent(active);await store.markReading(active.user.id,data.course,data.unit)});
+     reply(res,200,{reading:await reading(active.user.id)});return true;
+    }
+    if(route==='/api/reading')throw problem(405,'Método no permitido.');
     throw problem(404,'Ruta no encontrada.');
    }
    if(!['GET','HEAD'].includes(req.method))throw problem(405,'Método no permitido.');
