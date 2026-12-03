@@ -77,7 +77,7 @@ export function createWorkshopApp({store,root,courses,production=false,origin,cl
   if(![1,2].includes(course)||!Number.isInteger(unit)||unit<1||unit>7)return false;
   const entry=courses[course]?.units?.[unit-1];return !!entry&&!entry.pause&&unit!==4;
  }
- async function reading(userId){return (await store.reading(userId)).map(row=>({course:Number(row.course),unit:Number(row.unit)})).filter(row=>isReadingUnit(row.course,row.unit));}
+ async function reading(userId){return (await store.reading(userId)).map(row=>({course:Number(row.course),unit:Number(row.unit),completed:row.completed===true,completionSource:row.completed===true&&['end_of_section','admin_confirmation'].includes(row.completionSource)?row.completionSource:null})).filter(row=>isReadingUnit(row.course,row.unit));}
  const forgetUser=id=>{for(const [key,entry]of sessions)if(entry.userId===id)sessions.delete(key);};
  async function student(id){const found=await store.userById(id);if(!found||found.role!=='student')throw problem(404,'Participante no encontrado.');return found;}
  async function serve(req,res,file,active){
@@ -154,13 +154,13 @@ export function createWorkshopApp({store,root,courses,production=false,origin,cl
     }
     requireReady(active);
     if(req.method==='GET'&&route==='/api/reading'){reply(res,200,{reading:await reading(active.user.id)});return true}
-    if(req.method==='POST'&&route==='/api/reading'){
+    if(req.method==='POST'&&(route==='/api/reading'||route==='/api/reading/complete')){
      const data=await read(req,['course','unit']);
      if(!isReadingUnit(data.course,data.unit))throw problem(400,'Elija un apartado de lectura del taller. La pausa no se registra.');
-     await locked(active.user.id,async()=>{await requireCurrent(active);await store.markReading(active.user.id,data.course,data.unit)});
+     await locked(active.user.id,async()=>{await requireCurrent(active);if(route==='/api/reading/complete')await store.markCompletedReading(active.user.id,data.course,data.unit);else await store.markReading(active.user.id,data.course,data.unit)});
      reply(res,200,{reading:await reading(active.user.id)});return true;
     }
-    if(route==='/api/reading')throw problem(405,'Método no permitido.');
+    if(route==='/api/reading'||route==='/api/reading/complete')throw problem(405,'Método no permitido.');
     throw problem(404,'Ruta no encontrada.');
    }
    if(!['GET','HEAD'].includes(req.method))throw problem(405,'Método no permitido.');

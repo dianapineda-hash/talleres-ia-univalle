@@ -22,3 +22,5 @@
 #finish-heading:focus{outline:0}
 @media(max-width:500px){.workshop-finish{padding:24px 20px}.finish-actions{align-items:flex-start;flex-direction:column}}
 @media print{.finish-actions{display:none}}
+
+.reading-end{height:2px;width:100%;pointer-events:none}

@@ -18,13 +18,13 @@ La administradora crea participantes con nombre, correo y usuario. El panel gene
 
 ## Recepción de contenidos
 
-Los casos y sus explicaciones se presentan como material de lectura, sin formularios de respuesta ni controles de realización. La apertura de cada apartado con la página visible se registra automáticamente en la cuenta. Se excluye la pausa. El participante no necesita pulsar Guardar ni entregar tareas.
+Los casos y sus explicaciones se presentan como material de lectura, sin formularios de respuesta ni controles de realización. La apertura se registra como En lectura. Al llegar al marcador final del apartado en pantalla, con la pestaña visible, se registra Finalizado. Se excluye la pausa. El participante no necesita pulsar Guardar ni entregar tareas.
 
-La tabla workshop_reading conserva una fila por participante, taller y apartado abierto, sin fechas, horarios ni duración. GET /api/reading consulta las aperturas de la cuenta; POST /api/reading registra una apertura de forma idempotente. El servidor valida el apartado y obtiene la identidad de la sesión. Las rutas anteriores /api/progress y /api/pulse siguen devolviendo 410. No se usan pulsos ni almacenamiento del navegador.
+La tabla workshop_reading conserva una fila por participante, taller y apartado, con completed y completion_source, sin fechas, horarios ni duración. GET /api/reading consulta los estados; POST /api/reading registra una apertura sin finalizar. POST /api/reading/complete registra finalización con origen end_of_section. Las correcciones confirmadas por administración llevan origen admin_confirmation y se identifican en la constancia. El servidor valida el apartado y obtiene la identidad de la sesión. Las rutas anteriores /api/progress y /api/pulse siguen devolviendo 410. No se usan pulsos ni almacenamiento del navegador.
 
-La administración gestiona las cuentas y muestra seis contenidos por taller como Abierto o Pendiente. Recepción completa significa que se abrieron los seis contenidos; la pausa no forma parte del cálculo. La constancia refleja aperturas desde la cuenta y no evalúa aprendizaje ni acredita tiempo cursado. La duración de cuatro horas describe el programa.
+La administración gestiona las cuentas y muestra seis contenidos por taller como Finalizado, En lectura o Pendiente. El taller aparece Finalizado cuando sus seis contenidos tienen completed=true; la pausa no forma parte del cálculo. Las aperturas anteriores permanecen En lectura y no se convierten automáticamente en finalización. La constancia no evalúa aprendizaje ni acredita tiempo cursado. La duración de cuatro horas describe el programa.
 
-Al confirmarse las seis aperturas de un taller, el participante ve una pantalla de felicitación con el aviso de que recibirá su certificado de participación. El envío del certificado corresponde a la administración; la aplicación no envía correos ni emite certificados automáticamente.
+Al confirmarse la finalización de los seis contenidos de un taller, el participante ve una pantalla de felicitación con el aviso de que recibirá su certificado de participación. El envío del certificado corresponde a la administración; la aplicación no envía correos ni emite certificados automáticamente.
 
 Los datos históricos que pudieran existir en la tabla de progreso no se consultan ni se modifican con este cambio. Los proveedores de alojamiento pueden conservar registros técnicos ajenos a las tablas del aula.
 

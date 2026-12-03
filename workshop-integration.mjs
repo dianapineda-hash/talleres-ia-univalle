@@ -56,9 +56,19 @@ input.once('line',async line=>{
   assert.equal((await mark(1,4)).status,400);
   for(const result of await Promise.all([1,2,3,5,6,7].map(unit=>mark(2,unit))))assert.equal(result.status,200);
   for(const result of await Promise.all([mark(2,7),mark(2,7)]))assert.equal(result.status,200);
+  const openings=(await request('/api/reading',{cookie:student.cookie})).data.reading;
+  assert.ok(openings.every(row=>row.completed===false&&row.completionSource===null));
+  assert.equal(readingSummary({reading:openings},2).count,0);
+  const complete=(course,unit)=>request('/api/reading/complete',{method:'POST',cookie:student.cookie,body:{course,unit}});
+  assert.equal((await complete(1,7)).status,200);assert.equal((await complete(1,4)).status,400);
+  for(const result of await Promise.all([1,2,3,5,6,7].map(unit=>complete(2,unit))))assert.equal(result.status,200);
+  await store.sql.query("UPDATE workshop_reading SET completion_source='admin_confirmation' WHERE user_id=$1 AND course=2 AND unit=1",[created.data.user.id]);
+  assert.equal((await complete(2,1)).data.reading.find(row=>row.course===2&&row.unit===1).completionSource,'admin_confirmation');
+  assert.equal((await request('/api/reading/complete',{method:'POST',cookie:student.cookie,body:{course:1,unit:1,completionSource:'admin_confirmation'}})).status,400);
+  assert.equal((await mark(2,7)).status,200);
   const beforeRestart=(await request('/api/reading',{cookie:student.cookie})).data.reading;
   assert.equal(beforeRestart.length,7);
-  for(const item of beforeRestart)assert.deepEqual(Object.keys(item).sort(),['course','unit']);
+  for(const item of beforeRestart){assert.deepEqual(Object.keys(item).sort(),['completed','completionSource','course','unit']);assert.equal(item.completed,true);}
   await stop();running=await start();
   assert.equal((await request('/api/progress',{cookie:student.cookie})).status,401);
   student=await request('/api/login',{method:'POST',body:{username:created.data.user.username,password:newPassword}});
@@ -69,11 +79,11 @@ input.once('line',async line=>{
   const user=report.data.students.find(s=>s.id===created.data.user.id);assert.ok(user);assert.equal(user.email,email);assert.equal(Object.hasOwn(user,'progress'),false);
   assert.doesNotMatch(JSON.stringify(user),/createdAt|updatedAt|expires|timestamp|\d{4}-\d{2}-\d{2}/);
   assert.ok(accountHTML(user).includes(email));assert.deepEqual(user.reading,beforeRestart);
-  assert.equal(readingSummary(user,1).status,'Recepción parcial');assert.equal(readingSummary(user,2).status,'Recepción completa');
+  assert.equal(readingSummary(user,1).status,'En curso');assert.equal(readingSummary(user,2).status,'Finalizado');
   assert.equal(readingSummary(user,1).count,1);assert.equal(readingSummary(user,2).count,6);
-  const csv=receiptCSV(user);assert.ok(csv.includes(email));assert.equal(csv.split('\r\n').length,13);assert.doesNotMatch(csv,/\d{4}-\d{2}-\d{2}|timestamp|password|Contraseña|Minutos|Segundos/);
+  const csv=receiptCSV(user);assert.ok(csv.includes(email));assert.ok(csv.includes('Administración'));assert.ok(csv.includes('Final del apartado'));assert.equal(csv.split('\r\n').length,13);assert.doesNotMatch(csv,/\d{4}-\d{2}-\d{2}|timestamp|password|Contraseña|Minutos|Segundos/);
   assert.equal(trackingCalls,0);assert.deepEqual(await store.progress(created.data.user.id),[]);
-  console.log('Verificado: recepción automática por apartado, persistencia tras reinicio, repetición sin duplicados y constancias sin fechas ni duración.');
+  console.log('Verificado: apertura sin finalización, finalización persistente, confirmación identificada y constancias sin fechas ni duración.');
  }catch(e){console.error('La integración falló: '+e.name+(e.code?' '+e.code:''));process.exitCode=1;}
  finally{if(running)try{running.app.close();await new Promise(resolve=>running.server.close(resolve))}catch{}}
 });

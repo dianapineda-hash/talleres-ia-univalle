@@ -31,26 +31,61 @@ test('no consulta ni representa métricas antiguas recibidas por error',()=>{
   assert.ok(page.includes('No se registran respuestas ni tiempo de navegación.'));
   assert.ok(!/consultar su avance|report-panel|empty-report/.test(page));
 });
-test('la recepción completa exige los seis apartados y excluye pausa o duplicados',()=>{
-  const student={reading:[{course:1,unit:1},{course:1,unit:1},{course:1,unit:2},{course:1,unit:3},{course:1,unit:4},{course:1,unit:5},{course:1,unit:6},{course:1,unit:99},{course:2,unit:7},null]};
+test('la finalización exige seis estados completed true y excluye pausa o duplicados',()=>{
+  const student={reading:[{course:1,unit:1,completed:true},{course:1,unit:1,completed:false},{course:1,unit:2,completed:true},{course:1,unit:3,completed:true},{course:1,unit:4,completed:true},{course:1,unit:5,completed:true},{course:1,unit:6,completed:true},{course:1,unit:7,completed:false},{course:1,unit:99,completed:true},{course:2,unit:7,completed:true},null]};
   const partial=readingSummary(student,1);
-  assert.equal(partial.count,5);assert.equal(partial.total,6);assert.equal(partial.status,'Recepción parcial');
+  assert.equal(partial.count,5);assert.equal(partial.total,6);assert.equal(partial.openedCount,6);assert.equal(partial.status,'En curso');
   assert.deepEqual(partial.items.map(item=>item.unit),[1,2,3,5,6,7]);
-  student.reading.push({course:1,unit:7});
-  assert.equal(readingSummary(student,1).status,'Recepción completa');
+  assert.equal(partial.items.find(item=>item.unit===7).status,'En lectura');
+  student.reading.push({course:1,unit:7,completed:true});
+  assert.equal(readingSummary(student,1).status,'Finalizado');
   assert.equal(readingSummary(student,1).count,6);
-  assert.equal(readingSummary({},2).status,'Sin aperturas');
+  assert.equal(readingSummary({},2).status,'Pendiente');
+});
+test('doce aperturas anteriores no se convierten en finalización',()=>{
+  const student={reading:[1,2].flatMap(course=>[1,2,3,5,6,7].map(unit=>({course,unit})))};
+  for(const course of [1,2]){
+    const summary=readingSummary(student,course);
+    assert.equal(summary.count,0);assert.equal(summary.openedCount,6);assert.equal(summary.status,'En curso');
+    assert.ok(summary.items.every(item=>item.opened&&!item.completed&&item.status==='En lectura'));
+  }
+  student.reading[0].completed='true';
+  assert.equal(readingSummary(student,1).count,0);
+  assert.ok(!receiptCSV(student).includes('"Finalizado"'));
 });
 test('la constancia contiene ambos talleres y no incorpora fechas o contraseñas',()=>{
-  const student={name:'Participante',username:'participante',email:'persona@example.org',password:'CLAVE_PRIVADA',createdAt:'2040-12-03T10:59:59Z',reading:[{course:2,unit:3,openedAt:'2040-12-03T10:59:59Z'}]};
+  const student={name:'Participante',username:'participante',email:'persona@example.org',password:'CLAVE_PRIVADA',createdAt:'2040-12-03T10:59:59Z',reading:[{course:2,unit:3,completed:true,openedAt:'2040-12-03T10:59:59Z'},{course:2,unit:5,completed:false}]};
   const html=accountHTML(student),csv=receiptCSV(student);
   assert.equal((html.match(/class="report-course"/g)||[]).length,2);
-  assert.ok(html.includes('Constancia de recepción de contenidos'));
-  assert.ok(html.includes('1 de 6 apartados abiertos.'));
+  assert.ok(html.includes('Constancia de recorrido de contenidos'));
+  assert.ok(html.includes('1 de 6 apartados finalizados.'));
+  assert.ok(html.includes('las correcciones confirmadas por la administración se identifican en la constancia.'));
   assert.equal(csv.split('\r\n').length,13);
   assert.ok(csv.includes('"persona@example.org"'));
+  assert.ok(csv.includes('"Finalizado"'));assert.ok(csv.includes('"En lectura"'));assert.ok(csv.includes('"Pendiente"'));
   assert.ok(!csv.includes('Fecha')&&!csv.includes('Tiempo')&&!csv.includes('Respuesta'));
   for(const output of [html,csv]){assert.ok(!output.includes(student.password));assert.ok(!output.includes(student.createdAt));}
+});
+test('identifica la confirmación administrativa y la detección al final sin exponer fuentes inválidas',()=>{
+  const marker='2050-10-12T08:30:00Z';
+  const student={name:'Participante',username:'participante',reading:[
+    {course:1,unit:1,completed:true,completionSource:'admin_confirmation',completedAt:marker},
+    {course:1,unit:1,completed:true,completionSource:'end_of_section'},
+    {course:1,unit:2,completed:true,completionSource:'end_of_section'},
+    {course:1,unit:3,completed:false,completionSource:'admin_confirmation'},
+    {course:1,unit:5,completed:true,completionSource:'<script>alert(1)</script>'}
+  ]};
+  const summary=readingSummary(student,1);
+  assert.equal(summary.items[0].confirmation,'Administración');
+  assert.equal(summary.items[0].completionSource,'admin_confirmation');
+  assert.equal(summary.items[1].confirmation,'Final del apartado');
+  assert.equal(summary.items[2].confirmation,'Pendiente');
+  assert.equal(summary.items[3].confirmation,'No informada');
+  assert.equal(summary.items[3].completionSource,null);
+  const html=accountHTML(student),csv=receiptCSV(student);
+  assert.ok(html.includes('<td>Administración</td>'));assert.ok(html.includes('<td>Final del apartado</td>'));
+  assert.ok(csv.includes('"Confirmación"'));assert.ok(csv.includes('"Administración"'));assert.ok(csv.includes('"Final del apartado"'));
+  for(const output of [html,csv]){assert.ok(!output.includes('<script>'));assert.ok(!output.includes(marker));}
 });
 test('el CSV protege datos de cuenta frente a fórmulas',()=>{
   assert.equal(csvCell('a"b'),'"a""b"');

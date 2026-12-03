@@ -200,7 +200,7 @@ export const contenido = {
     },
     "2": {
       "title": "Cree su clon de investigación y sus primeros productos",
-      "intro": "Aquí «clon» nombra un asistente configurado para una tarea de investigación. No representa su criterio ni su identidad. Los casos muestran cómo formular un encargo y examinar sus respuestas. El recorrido se realiza mediante lectura. La apertura de cada apartado queda registrada para verificar la recepción de los contenidos.",
+      "intro": "Aquí «clon» nombra un asistente configurado para una tarea de investigación. No representa su criterio ni su identidad. Los casos muestran cómo formular un encargo y examinar sus respuestas. El recorrido se realiza mediante lectura. Cada apartado queda en lectura al abrirlo y se marca como finalizado al llegar a su final en pantalla.",
       "outcome": "Al terminar podrá definir una tarea para un asistente y decidir qué pruebas necesita antes de utilizar sus respuestas.",
       "units": [
         {

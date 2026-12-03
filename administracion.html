@@ -20,7 +20,7 @@
       <section class="admin-panel admin-controls">
         <h2>Crear una cuenta de estudiante</h2>
         <p>La cuenta permite ingresar a los talleres. La primera entrada requiere cambiar la contraseña temporal.</p>
-        <p>Los talleres funcionan como recorridos de lectura. La apertura de los apartados queda asociada a la cuenta. No se registran respuestas ni tiempo de navegación.</p>
+        <p>Los talleres funcionan como recorridos de lectura. Se conserva el estado de lectura de cada apartado. No se registran respuestas ni tiempo de navegación.</p>
         <form id="student-form">
           <label for="student-name">Nombre del estudiante</label><input id="student-name" name="name" required minlength="2" maxlength="150" autocomplete="off">
           <label for="student-email">Correo (opcional)</label><input id="student-email" name="email" type="email" maxlength="254" autocapitalize="none" spellcheck="false" autocomplete="off">
@@ -45,7 +45,7 @@
           <ul id="student-list" class="student-list"></ul>
         </aside>
         <div>
-          <p id="empty-account" class="no-print">Elija un estudiante para consultar su cuenta y la recepción de contenidos.</p>
+          <p id="empty-account" class="no-print">Elija un estudiante para consultar su cuenta y el estado de los contenidos.</p>
           <section id="account-panel" class="admin-panel" hidden aria-label="Ficha de la cuenta" tabindex="-1"></section>
         </div>
       </div>

@@ -4,12 +4,25 @@ import {contenido} from './aula-contenido.js';
 export function readingSummary(student, courseId) {
   const course = contenido.courses[courseId];
   if (!course) throw new Error('Taller desconocido.');
-  const opened = new Set((Array.isArray(student.reading) ? student.reading : [])
-    .filter(item => item && String(item.course) === String(courseId) && Number.isInteger(item.unit))
-    .map(item => item.unit));
-  const items = course.units.map((unit,index) => ({unit:index+1,title:unit.title,pause:!!unit.pause,opened:opened.has(index+1)})).filter(item => !item.pause);
-  const count = items.filter(item => item.opened).length;
-  return {courseId:String(courseId),title:course.title,items,count,total:items.length,status:count === items.length ? 'Recepción completa' : count > 0 ? 'Recepción parcial' : 'Sin aperturas'};
+  const records = new Map();
+  for (const item of Array.isArray(student.reading) ? student.reading : []) {
+    if (item && String(item.course) === String(courseId) && Number.isInteger(item.unit)) {
+      const previous = records.get(item.unit);
+      const incomingSource = item.completed === true && ['end_of_section','admin_confirmation'].includes(item.completionSource) ? item.completionSource : null;
+      const completed = previous?.completed === true || item.completed === true;
+      const completionSource = previous?.completionSource === 'admin_confirmation' || incomingSource === 'admin_confirmation' ? 'admin_confirmation' : previous?.completionSource || incomingSource;
+      records.set(item.unit, {completed,completionSource});
+    }
+  }
+  const items = course.units.map((unit,index) => {
+    const opened = records.has(index+1), record = records.get(index+1), completed = record?.completed === true;
+    const completionSource = completed ? record.completionSource : null;
+    const confirmation = !completed ? 'Pendiente' : completionSource === 'admin_confirmation' ? 'Administración' : completionSource === 'end_of_section' ? 'Final del apartado' : 'No informada';
+    return {unit:index+1,title:unit.title,pause:!!unit.pause,opened,completed,completionSource,confirmation,status:completed ? 'Finalizado' : opened ? 'En lectura' : 'Pendiente'};
+  }).filter(item => !item.pause);
+  const count = items.filter(item => item.completed).length;
+  const openedCount = items.filter(item => item.opened).length;
+  return {courseId:String(courseId),title:course.title,items,count,openedCount,total:items.length,status:count === items.length ? 'Finalizado' : openedCount > 0 ? 'En curso' : 'Pendiente'};
 }
 
 export function csvCell(value) {
@@ -19,18 +32,18 @@ export function csvCell(value) {
 }
 
 export function receiptCSV(student) {
-  const rows = [['Estudiante','Usuario','Correo','Taller','Nombre del taller','Apartado','Contenido','Estado de apertura']];
+  const rows = [['Estudiante','Usuario','Correo','Taller','Nombre del taller','Apartado','Contenido','Estado del apartado','Confirmación']];
   for (const courseId of Object.keys(contenido.courses)) {
     const summary = readingSummary(student,courseId);
-    for (const item of summary.items) rows.push([student.name,student.username,student.email ?? '',courseId,summary.title,item.unit,item.title,item.opened ? 'Abierto' : 'Pendiente']);
+    for (const item of summary.items) rows.push([student.name,student.username,student.email ?? '',courseId,summary.title,item.unit,item.title,item.status,item.confirmation]);
   }
   return '\uFEFF'+rows.map(row => row.map(csvCell).join(';')).join('\r\n');
 }
 
 function receptionHTML(student) {
-  return `<h2>Constancia de recepción de contenidos</h2><p>El estado registra la apertura de cada apartado desde la cuenta; no evalúa aprendizaje.</p>${Object.keys(contenido.courses).map(courseId => {
+  return `<h2>Constancia de recorrido de contenidos</h2><p>La finalización se registra al llegar al final del apartado; las correcciones confirmadas por la administración se identifican en la constancia.</p>${Object.keys(contenido.courses).map(courseId => {
     const summary = readingSummary(student,courseId);
-    return `<section class="report-course"><p class="eyebrow">Taller ${esc(courseId)}</p><h2>${esc(summary.title)}</h2><p><strong>${esc(summary.status)}</strong></p><p>${summary.count} de ${summary.total} apartados abiertos.</p><div class="table-wrap"><table><caption>Recepción de contenidos</caption><thead><tr><th scope="col">Apartado</th><th scope="col">Contenido</th><th scope="col">Estado</th></tr></thead><tbody>${summary.items.map(item => `<tr><th scope="row">${item.unit}</th><td>${esc(item.title)}</td><td>${item.opened ? 'Abierto' : 'Pendiente'}</td></tr>`).join('')}</tbody></table></div></section>`;
+    return `<section class="report-course"><p class="eyebrow">Taller ${esc(courseId)}</p><h2>${esc(summary.title)}</h2><p><strong>${esc(summary.status)}</strong></p><p>${summary.count} de ${summary.total} apartados finalizados.</p><div class="table-wrap"><table><caption>Estado de los contenidos</caption><thead><tr><th scope="col">Apartado</th><th scope="col">Contenido</th><th scope="col">Estado</th><th scope="col">Confirmación</th></tr></thead><tbody>${summary.items.map(item => `<tr><th scope="row">${item.unit}</th><td>${esc(item.title)}</td><td>${esc(item.status)}</td><td>${esc(item.confirmation)}</td></tr>`).join('')}</tbody></table></div></section>`;
   }).join('')}`;
 }
 
@@ -98,7 +111,7 @@ async function startAdmin() {
     if(button.id==='print-reception'){window.print();return;}
     if(button.id==='export-reception'){
       const url=URL.createObjectURL(new Blob([receiptCSV(student)],{type:'text/csv;charset=utf-8;'}));
-      const anchor=document.createElement('a');anchor.href=url;anchor.download='recepcion-contenidos-'+student.username.replace(/[^a-z0-9._-]/gi,'_')+'.csv';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+      const anchor=document.createElement('a');anchor.href=url;anchor.download='recorrido-contenidos-'+student.username.replace(/[^a-z0-9._-]/gi,'_')+'.csv';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
     }
     if(button.id==='reset-password'){
       if(!window.confirm('¿Restablecer la contraseña de '+student.name+'? La persona deberá ingresar con una contraseña temporal y cambiarla.'))return;

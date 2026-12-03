@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {contenido} from './aula-contenido.js';
-import {unitHTML,resourcesHTML,headerHTML,footerHTML,navigationHTML,hasFinishedReading,finishHTML} from './aula.js';
+import {unitHTML,resourcesHTML,headerHTML,footerHTML,navigationHTML,hasFinishedReading,finishHTML,mergeConfirmedReading} from './aula.js';
 test('cada recorrido conserva su nombre y suma cuatro horas',()=>{
  assert.equal(contenido.courses['1'].title,'Uso de inteligencia artificial en la investigación');
  assert.equal(contenido.courses['2'].title,'Cree su clon de investigación y sus primeros productos');
@@ -27,7 +27,7 @@ test('el recorrido registra aperturas sin respuestas ni datos de tiempo',()=>{
  const source=fs.readFileSync('aula.js','utf8');
  assert.doesNotMatch(source,/localStorage|sessionStorage|indexedDB|document\.cookie|serviceWorker|sendBeacon|<input|<textarea|<form/);
  assert.match(source,/const API='\/aula\/api'/);assert.match(source,/credentials:'same-origin'/);
- assert.deepEqual([...source.matchAll(/request\('([^']+)'/g)].map(m=>m[1]),['/session','/logout','/reading','/reading']);
+ assert.deepEqual([...source.matchAll(/request\('([^']+)'/g)].map(m=>m[1]),['/session','/logout','/reading','/reading','/reading/complete']);
  assert.doesNotMatch(source,/PATCH|\/progress|\/pulse|setInterval|performance\.now|pagehide|pointerdown|tracking|saveQueue|<progress|data-choice|complete-unit/);
  assert.doesNotMatch(source,/import.*(?:learn|site|clone|lab|practice)\.js/);
  for(const path of ['index.html','taller-1.html','taller-2.html']){
@@ -59,52 +59,14 @@ test('cuentas reproducibles de los dos casos de comparación',()=>{
  assert.equal(2*5+2,12);assert.equal(2*2+2,6);assert.equal((10-2)/2,4);
 });
 
-test('la apertura visible se registra automáticamente, omite la pausa y admite reintentos',async()=>{
- const saved=Object.fromEntries(['document','window','location','fetch'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
- try{
-  for(const course of ['1','2']){
-   const requests=[],events=new Map(),redirects=[],failUnits=new Set([2]),serverRows=[];
-   const nodes=new Map(['main','#logout','#unit','#previous','#next','#unit-heading','#reading-status','#workshop-finish','#finish-heading','#continue-reading'].map(key=>[key,{innerHTML:'',textContent:'',disabled:false,hidden:true,focus(){},scrollIntoView(){}}]));
-   const links=Array.from({length:7},(_,i)=>({dataset:{unit:String(i)},setAttribute(){},removeAttribute(){}}));
-   globalThis.document={visibilityState:'hidden',body:{dataset:{course},insertAdjacentHTML(){}},querySelector:selector=>nodes.get(selector)||null,querySelectorAll:()=>links,addEventListener:(name,fn)=>events.set(name,fn)};
-   globalThis.window={addEventListener:(name,fn)=>events.set(name,fn)};
-   globalThis.location={hash:'#unidad-7',pathname:'/aula/taller-'+course+'.html',search:'',replace:url=>redirects.push(url)};
-   globalThis.fetch=async(url,options)=>{
-    requests.push({url,options});
-    if(url.endsWith('/reading')){if(options.method==='GET')return {ok:true,json:async()=>({reading:serverRows.slice()})};const body=JSON.parse(options.body);if(failUnits.delete(body.unit))return {ok:false,status:503,json:async()=>({error:'Prueba de fallo de guardado'})};serverRows.push(body);return {ok:true,json:async()=>({reading:serverRows.slice()})};}
-    return {ok:true,json:async()=>url.endsWith('/session')?{user:{id:'test',name:'Recepción de prueba',username:'recepcion',role:'student',mustChangePassword:false}}:{}};
-   };
-   const settle=()=>new Promise(resolve=>setImmediate(resolve));
-   await import(new URL('./aula.js?opening-test='+course,import.meta.url));await settle();
-   assert.ok(nodes.get('#unit').innerHTML.includes(contenido.courses[course].units[6].title));
-   assert.deepEqual(requests.map(r=>r.url),['/aula/api/session','/aula/api/reading']);
-   document.visibilityState='visible';events.get('visibilitychange')();await settle();
-   events.get('visibilitychange')();await settle();
-   assert.equal(requests.filter(r=>r.url.endsWith('/reading')&&r.options.method==='POST').length,1);
-   const visit=async unit=>{location.hash='#unidad-'+unit;events.get('hashchange')();await settle();assert.ok(nodes.get('#unit').innerHTML.includes(contenido.courses[course].units[unit-1].title));};
-   await visit(1);await visit(4);await visit(7);
-   document.visibilityState='hidden';await visit(5);
-   assert.deepEqual(requests.filter(r=>r.url.endsWith('/reading')&&r.options.method==='POST').map(r=>JSON.parse(r.options.body).unit),[7,1]);
-   document.visibilityState='visible';events.get('visibilitychange')();await settle();
-   await visit(2);assert.equal(nodes.get('#reading-status').hidden,false);assert.match(nodes.get('#reading-status').textContent,/No fue posible registrar/);
-   await visit(7);await visit(2);assert.equal(nodes.get('#reading-status').hidden,true);
-   const openings=requests.filter(r=>r.url.endsWith('/reading')&&r.options.method==='POST');
-   assert.deepEqual(openings.map(r=>JSON.parse(r.options.body).unit),[7,1,5,2,2]);
-   for(const r of openings){assert.equal(r.options.method,'POST');const body=JSON.parse(r.options.body);assert.deepEqual(Object.keys(body),['course','unit']);assert.equal(body.course,Number(course));assert.notEqual(body.unit,4);}
-   assert.deepEqual([...events.keys()].sort(),['hashchange','visibilitychange']);
-   await nodes.get('#logout').onclick();
-   assert.equal(requests.at(-1).url,'/aula/api/logout');assert.equal(requests.at(-1).options.body,'{}');
-   assert.deepEqual(redirects,['/aula/acceso.html']);
-  }
- }finally{for(const [key,descriptor]of Object.entries(saved)){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
-});
-
-test('el cierre requiere los seis apartados del taller, con independencia de la pausa',()=>{
- const all=[1,2,3,5,6,7].map(unit=>({course:1,unit}));
- assert.equal(hasFinishedReading('1',all),true);
- assert.equal(hasFinishedReading('2',all),false);
- assert.equal(hasFinishedReading('1',all.slice(0,5).concat({course:1,unit:4},{course:1,unit:4},{course:2,unit:7})),false);
+test('el cierre exige seis finales confirmados y conserva confirmaciones anteriores',()=>{
+ const opened=[1,2,3,5,6,7].map(unit=>({course:1,unit})),complete=opened.map(row=>({...row,completed:true}));
+ assert.equal(hasFinishedReading('1',opened),false);assert.equal(hasFinishedReading('1',opened.map(row=>({...row,completed:false}))),false);
+ assert.equal(hasFinishedReading('1',complete),true);assert.equal(hasFinishedReading('2',complete),false);
+ assert.equal(hasFinishedReading('1',complete.slice(0,5).concat({course:1,unit:4,completed:true},{course:1,unit:4,completed:true},{course:2,unit:7,completed:true})),false);
+ assert.equal(hasFinishedReading('1',complete.map(row=>({...row,completed:'true'}))),false);
  assert.equal(hasFinishedReading('1',null),false);
+ assert.equal(hasFinishedReading('1',mergeConfirmedReading(complete,opened)),true);
  const html=finishHTML('1','Ana <img src=x>');
  assert.ok(html.includes('¡Felicitaciones, Ana &lt;img src=x&gt;!'));assert.doesNotMatch(html,/<img src=x>/);
  assert.ok(html.includes('Has finalizado el recorrido del taller “'+contenido.courses['1'].title+'”.'));
@@ -112,75 +74,124 @@ test('el cierre requiere los seis apartados del taller, con independencia de la 
  assert.match(html,/Continuar consultando/);assert.match(html,/Ir a los talleres/);
 });
 
-let closingFixtureId=0;
-async function closingFixture({course='1',unit=7,initial=[],visible=true,post}={},check){
- const saved=Object.fromEntries(['document','window','location','fetch'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
- const requests=[],events=new Map();
+let fixtureId=0;
+async function readingFixture({course='1',unit=7,initial=[],visible=true,opening,completion,getFailure=false}={},check){
+ const keys=['document','window','location','fetch','IntersectionObserver'];
+ const saved=Object.fromEntries(keys.map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+ const requests=[],events=new Map(),observers=[],serverRows=initial.map(row=>({...row})),redirects=[];
  const nodes=new Map(['main','#logout','#unit','#previous','#next','#unit-heading','#reading-status','#workshop-finish','#finish-heading','#continue-reading'].map(key=>[key,{innerHTML:'',textContent:'',disabled:false,hidden:true,focusCount:0,focus(){this.focusCount++},scrollIntoView(){}}]));
+ let unitContent='';
+ Object.defineProperty(nodes.get('#unit'),'innerHTML',{get:()=>unitContent,set:value=>{
+  unitContent=value;const previous=nodes.get('#reading-end');if(previous)previous.isConnected=false;
+  if(value.includes('id="reading-end"'))nodes.set('#reading-end',{isConnected:true,onscreen:false,getBoundingClientRect(){const top=this.onscreen?600:1800;return {top,bottom:top+2,left:0,right:600,width:600,height:2}}});
+  else nodes.delete('#reading-end');
+ }});
+ nodes.get('#unit').contains=marker=>marker===nodes.get('#reading-end')&&marker.isConnected;
  const links=Array.from({length:7},(_,i)=>({dataset:{unit:String(i)},setAttribute(){},removeAttribute(){}}));
  const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ const response=rows=>{const snapshot=rows.map(row=>({...row}));return {ok:true,json:async()=>({reading:snapshot})};};
+ const save=(body,completed)=>{let row=serverRows.find(r=>r.course===body.course&&r.unit===body.unit);if(!row){row={...body,completed:false};serverRows.push(row);}row.completed=row.completed===true||completed;return response(serverRows);};
  try{
-  globalThis.document={visibilityState:visible?'visible':'hidden',body:{dataset:{course},insertAdjacentHTML(){}},querySelector:selector=>nodes.get(selector)||null,querySelectorAll:()=>links,addEventListener:(name,fn)=>events.set(name,fn)};
-  globalThis.window={addEventListener:(name,fn)=>events.set(name,fn)};
-  globalThis.location={hash:'#unidad-'+unit,pathname:'/aula/taller-'+course+'.html',search:'',replace(){}};
+  globalThis.IntersectionObserver=class{constructor(callback){this.callback=callback;this.disconnected=false;observers.push(this)}observe(target){this.target=target}disconnect(){this.disconnected=true}};
+  globalThis.document={visibilityState:visible?'visible':'hidden',documentElement:{clientHeight:900,clientWidth:1200},body:{dataset:{course},insertAdjacentHTML(){}},querySelector:selector=>nodes.get(selector)||null,querySelectorAll:()=>links,addEventListener:(name,fn)=>events.set(name,fn)};
+  globalThis.window={innerHeight:900,innerWidth:1200,addEventListener:(name,fn)=>events.set(name,fn)};
+  globalThis.location={hash:'#unidad-'+unit,pathname:'/aula/taller-'+course+'.html',search:'',replace:url=>redirects.push(url)};
   globalThis.fetch=async(url,options)=>{
    requests.push({url,options});
    if(url.endsWith('/session'))return {ok:true,json:async()=>({user:{id:'test',name:'Ana',username:'ana',role:'student',mustChangePassword:false}})};
-   if(url.endsWith('/reading')&&options.method==='GET')return {ok:true,json:async()=>({reading:initial.slice()})};
-   if(url.endsWith('/reading')&&options.method==='POST')return post?post(JSON.parse(options.body)):{ok:true,json:async()=>({reading:initial.slice()})};
+   if(url.endsWith('/reading')&&options.method==='GET')return getFailure?{ok:false,status:503,json:async()=>({error:'No disponible'})}:response(serverRows);
+   if(url.endsWith('/reading/complete')){const body=JSON.parse(options.body);return completion?completion(body,save,response):save(body,true);}
+   if(url.endsWith('/reading')&&options.method==='POST'){const body=JSON.parse(options.body);return opening?opening(body,save,response):save(body,false);}
    return {ok:true,json:async()=>({})};
   };
-  await import(new URL('./aula.js?closing-test='+(++closingFixtureId),import.meta.url));await settle();
+  await import(new URL('./aula.js?end-test='+(++fixtureId),import.meta.url));await settle();
   const visit=async nextUnit=>{location.hash='#unidad-'+nextUnit;events.get('hashchange')();await settle();};
-  await check({requests,events,nodes,settle,visit});
+  const reachEnd=async()=>{const marker=nodes.get('#reading-end'),observer=observers.at(-1);assert.ok(marker);marker.onscreen=true;observer.callback([{target:marker,isIntersecting:true}]);await settle();};
+  const setVisible=async value=>{document.visibilityState=value?'visible':'hidden';events.get('visibilitychange')();await settle();};
+  await check({requests,events,nodes,observers,serverRows,redirects,response,settle,visit,reachEnd,setVisible});
  }finally{for(const [key,descriptor]of Object.entries(saved)){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 }
+const posts=(requests,path)=>requests.filter(r=>r.url==='/aula/api'+path&&r.options.method==='POST');
 
-test('el cierre espera la confirmación del último apartado y permite continuar consultando',async()=>{
- const complete=[1,2,3,5,6,7].map(unit=>({course:1,unit}));let confirm;
- await closingFixture({initial:complete.slice(0,5),post:()=>new Promise(resolve=>{confirm=resolve})},async({nodes,settle,visit})=>{
-  assert.equal(nodes.get('#workshop-finish').hidden,true);
-  confirm({ok:true,json:async()=>({reading:complete})});await settle();
-  assert.equal(nodes.get('#workshop-finish').hidden,false);assert.equal(nodes.get('#finish-heading').focusCount,1);
-  assert.ok(nodes.get('#unit').innerHTML.includes(contenido.courses['1'].units[6].title));
-  nodes.get('#continue-reading').onclick();assert.equal(nodes.get('#workshop-finish').hidden,true);
-  await visit(3);assert.equal(nodes.get('#workshop-finish').hidden,true);assert.ok(nodes.get('#unit').innerHTML.includes(contenido.courses['1'].units[2].title));
+test('la apertura queda en lectura y no finaliza apartados ni registra en segundo plano',async()=>{
+ for(const course of ['1','2'])await readingFixture({course,visible:false},async({requests,nodes,visit,setVisible})=>{
+  assert.equal(posts(requests,'/reading').length,0);await setVisible(true);assert.equal(posts(requests,'/reading').length,1);
+  await visit(1);await visit(4);assert.equal(nodes.get('#reading-end'),undefined);await visit(7);
+  assert.deepEqual(posts(requests,'/reading').map(r=>JSON.parse(r.options.body).unit),[7,1]);
+  assert.equal(posts(requests,'/reading/complete').length,0);assert.equal(nodes.get('#workshop-finish').hidden,true);
  });
 });
 
-test('un fallo en el último registro no muestra el cierre',async()=>{
- const partial=[1,2,3,5,6].map(unit=>({course:1,unit}));
- await closingFixture({initial:partial,post:async()=>({ok:false,status:503,json:async()=>({error:'No disponible'})})},async({nodes})=>{
-  assert.equal(nodes.get('#workshop-finish').hidden,true);assert.equal(nodes.get('#finish-heading').focusCount,0);assert.equal(nodes.get('#reading-status').hidden,false);
+test('el final se registra al verse el marcador y recupera el evento ocurrido en segundo plano',async()=>{
+ await readingFixture({},async({requests,nodes,reachEnd,setVisible})=>{
+  assert.equal(posts(requests,'/reading/complete').length,0);
+  await setVisible(false);await reachEnd();assert.equal(posts(requests,'/reading/complete').length,0);
+  await setVisible(true);assert.equal(posts(requests,'/reading/complete').length,1);
+  await reachEnd();assert.equal(posts(requests,'/reading/complete').length,1);
+  const body=JSON.parse(posts(requests,'/reading/complete')[0].options.body);assert.deepEqual(body,{course:1,unit:7});
+  assert.equal(nodes.get('#workshop-finish').hidden,true);
+ });
+});
+
+test('los eventos de un marcador anterior no finalizan el apartado nuevo',async()=>{
+ await readingFixture({unit:1},async({requests,nodes,observers,visit,settle,reachEnd})=>{
+  const oldObserver=observers.at(-1),oldMarker=nodes.get('#reading-end');oldMarker.onscreen=true;
+  await visit(2);assert.equal(oldObserver.disconnected,true);assert.equal(oldMarker.isConnected,false);
+  oldObserver.callback([{target:oldMarker,isIntersecting:true}]);await settle();assert.equal(posts(requests,'/reading/complete').length,0);
+  await reachEnd();assert.deepEqual(posts(requests,'/reading/complete').map(r=>JSON.parse(r.options.body).unit),[2]);
+  await visit(4);const count=posts(requests,'/reading/complete').length;oldObserver.callback([{target:oldMarker,isIntersecting:true}]);await settle();assert.equal(posts(requests,'/reading/complete').length,count);
+ });
+});
+
+test('las aperturas históricas no muestran cierre; llegar al final de los seis apartados sí',async()=>{
+ const initial=[1,2,3,5,6,7].map(unit=>({course:1,unit,completed:false}));
+ await readingFixture({unit:1,initial},async({requests,nodes,visit,reachEnd})=>{
+  assert.equal(nodes.get('#workshop-finish').hidden,true);assert.equal(posts(requests,'/reading').length,0);
+  for(const unit of [1,2,3,5,6]){await visit(unit);await reachEnd();assert.equal(nodes.get('#workshop-finish').hidden,true);}
+  await visit(7);await reachEnd();assert.equal(nodes.get('#workshop-finish').hidden,false);assert.equal(nodes.get('#finish-heading').focusCount,1);
+  assert.ok(nodes.get('#unit').innerHTML.includes(contenido.courses['1'].units[6].title));
+  nodes.get('#continue-reading').onclick();assert.equal(nodes.get('#workshop-finish').hidden,true);await visit(3);assert.ok(nodes.get('#unit').innerHTML.includes(contenido.courses['1'].units[2].title));
+ });
+});
+
+test('el cierre espera la respuesta del último final y conserva la lectura disponible',async()=>{
+ const complete=[1,2,3,5,6,7].map(unit=>({course:1,unit,completed:true}));let confirm;
+ await readingFixture({initial:complete.slice(0,5),completion:()=>new Promise(resolve=>{confirm=resolve})},async({nodes,settle,reachEnd,response})=>{
+  await reachEnd();assert.equal(nodes.get('#workshop-finish').hidden,true);assert.equal(typeof confirm,'function');
+  confirm(response(complete));await settle();assert.equal(nodes.get('#workshop-finish').hidden,false);
+  assert.ok(nodes.get('#unit').innerHTML.includes(contenido.courses['1'].units[6].title));
+ });
+});
+
+test('un fallo al registrar el final no felicita y reintenta al volver al final',async()=>{
+ const initial=[1,2,3,5,6].map(unit=>({course:1,unit,completed:true}));let fail=true;
+ await readingFixture({initial,completion:async(body,save)=>{if(fail){fail=false;return {ok:false,status:503,json:async()=>({error:'No disponible'})};}return save(body,true);}},async({nodes,visit,reachEnd})=>{
+  await reachEnd();assert.equal(nodes.get('#workshop-finish').hidden,true);assert.equal(nodes.get('#reading-status').hidden,false);assert.match(nodes.get('#reading-status').textContent,/No fue posible registrar el final/);
+  await visit(1);await visit(7);await reachEnd();assert.equal(nodes.get('#workshop-finish').hidden,false);
  });
 });
 
 test('el cierre se recupera entre sesiones y no se activa en la pausa ni por otro taller',async()=>{
- const complete=[1,2,3,5,6,7].map(unit=>({course:1,unit}));
- await closingFixture({unit:2,initial:complete},async({nodes,requests})=>{
-  assert.equal(nodes.get('#workshop-finish').hidden,false);assert.equal(nodes.get('#finish-heading').focusCount,1);
-  assert.deepEqual(requests.map(r=>r.options.method),['GET','GET']);
- });
- await closingFixture({unit:4,initial:complete},async({nodes,visit})=>{
-  assert.equal(nodes.get('#workshop-finish').hidden,true);await visit(7);assert.equal(nodes.get('#workshop-finish').hidden,false);
- });
- await closingFixture({course:'2',initial:complete},async({nodes})=>assert.equal(nodes.get('#workshop-finish').hidden,true));
- await closingFixture({unit:2,initial:complete,visible:false},async({nodes,events,settle})=>{
-  assert.equal(nodes.get('#workshop-finish').hidden,true);document.visibilityState='visible';events.get('visibilitychange')();await settle();assert.equal(nodes.get('#workshop-finish').hidden,false);
+ const complete=[1,2,3,5,6,7].map(unit=>({course:1,unit,completed:true}));
+ await readingFixture({unit:2,initial:complete},async({nodes,requests})=>{assert.equal(nodes.get('#workshop-finish').hidden,false);assert.deepEqual(requests.map(r=>r.options.method),['GET','GET']);});
+ await readingFixture({unit:4,initial:complete},async({nodes,visit})=>{assert.equal(nodes.get('#workshop-finish').hidden,true);await visit(7);assert.equal(nodes.get('#workshop-finish').hidden,false);});
+ await readingFixture({course:'2',initial:complete},async({nodes})=>assert.equal(nodes.get('#workshop-finish').hidden,true));
+ await readingFixture({unit:2,initial:complete,visible:false},async({nodes,setVisible})=>{assert.equal(nodes.get('#workshop-finish').hidden,true);await setVisible(true);assert.equal(nodes.get('#workshop-finish').hidden,false);});
+});
+
+test('una respuesta antigua no revoca finales confirmados mientras la pestaña está oculta',async()=>{
+ const complete=[1,2,3,5,6,7].map(unit=>({course:1,unit,completed:true})),confirm=new Map();
+ await readingFixture({unit:6,initial:complete.slice(0,4),completion:body=>new Promise(resolve=>confirm.set(body.unit,resolve))},async({nodes,requests,visit,reachEnd,setVisible,response,settle})=>{
+  await reachEnd();assert.ok(confirm.has(6));await visit(7);await reachEnd();assert.ok(confirm.has(7));
+  await setVisible(false);confirm.get(7)(response(complete));await settle();
+  confirm.get(6)(response([...complete.slice(0,5),{course:1,unit:7,completed:false}]));await settle();assert.equal(nodes.get('#workshop-finish').hidden,true);
+  await setVisible(true);assert.equal(nodes.get('#workshop-finish').hidden,false);assert.equal(posts(requests,'/reading/complete').length,2);
  });
 });
 
-test('las confirmaciones fuera de orden conservan el cierre al volver a una pestaña visible',async()=>{
- const complete=[1,2,3,5,6,7].map(unit=>({course:1,unit})),confirm=new Map();
- await closingFixture({unit:6,initial:complete.slice(0,4),post:body=>new Promise(resolve=>confirm.set(body.unit,resolve))},async({nodes,events,requests,visit,settle})=>{
-  assert.ok(confirm.has(6));await visit(7);assert.ok(confirm.has(7));
-  document.visibilityState='hidden';events.get('visibilitychange')();
-  confirm.get(7)({ok:true,json:async()=>({reading:complete})});await settle();
-  assert.equal(nodes.get('#workshop-finish').hidden,true);
-  confirm.get(6)({ok:true,json:async()=>({reading:complete.slice(0,5)})});await settle();
-  assert.equal(nodes.get('#workshop-finish').hidden,true);
-  document.visibilityState='visible';events.get('visibilitychange')();await settle();
-  assert.equal(nodes.get('#workshop-finish').hidden,false);assert.equal(nodes.get('#finish-heading').focusCount,1);
-  assert.equal(requests.filter(r=>r.url.endsWith('/reading')&&r.options.method==='POST').length,2);
+test('un fallo de consulta inicial no inventa finalización ni exige enviar respuestas',async()=>{
+ await readingFixture({getFailure:true},async({requests,nodes})=>{
+  assert.equal(nodes.get('#workshop-finish').hidden,true);assert.ok(nodes.get('#unit').innerHTML.includes(contenido.courses['1'].units[6].title));
+  for(const r of requests.filter(r=>r.options.method==='POST'))assert.deepEqual(Object.keys(JSON.parse(r.options.body)),['course','unit']);
  });
 });
