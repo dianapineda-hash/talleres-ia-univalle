@@ -11,7 +11,14 @@ const defaultPrivateFiles=['index.html','taller-1.html','taller-2.html','aula.js
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg'};
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
 const problem=(status,message,code)=>Object.assign(new Error(message),{status,code});
-const userView=u=>u?{id:u.id,username:u.username,name:u.name,role:u.role,mustChangePassword:!!u.mustChangePassword}:null;
+const userView=u=>u?{id:u.id,username:u.username,name:u.name,email:u.email??null,role:u.role,mustChangePassword:!!u.mustChangePassword}:null;
+function optionalEmail(value){
+ if(value===null||value===undefined)return null;
+ if(typeof value!=='string')throw problem(400,'Revise el correo electrónico.');
+ const email=value.trim().toLowerCase();if(!email)return null;
+ if(email.length>254||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw problem(400,'Use un correo electrónico válido de hasta 254 caracteres.');
+ return email;
+}
 const progressView=p=>({course:Number(p.course),unit:Number(p.unit),opened:!!p.opened,answer:p.answer===null||p.answer===undefined?null:Number(p.answer),explained:!!p.explained,completed:!!p.completed,seconds:Math.max(0,Math.floor(Number(p.seconds)||0))});
 
 /** A dedicated workshop application. Learning records contain no wall-clock fields. */
@@ -125,12 +132,12 @@ export function createWorkshopApp({store,root,production=false,origin,courses,cl
       const students=[];for(const user of await store.listStudents()){if(user.role!=='student')continue;students.push({...userView(user),active:!!user.active,progress:await progress(user.id)})}reply(res,200,{students});return true;
      }
      if(req.method==='POST'&&route==='/api/admin/students'){
-      rate(req,'create',50);const data=await read(req,['username','name']);
+      rate(req,'create',50);const data=await read(req,['username','name','email']);
       if(typeof data.username!=='string'||typeof data.name!=='string')throw problem(400,'Revise el nombre y el usuario.');
-      const username=data.username.trim().toLowerCase(),name=data.name.trim();
+      const username=data.username.trim().toLowerCase(),name=data.name.trim(),email=optionalEmail(data.email);
       if(!/^[a-z0-9][a-z0-9._-]{2,59}$/.test(username)||name.length<2||name.length>150)throw problem(400,'Use un nombre de 2 a 150 caracteres y un usuario de 3 a 60 con letras minúsculas, números, punto o guion.');
       const password=randomPassword(),record=await passwordRecord(password);
-      const user=await locked('create:'+username,async()=>{if(await store.findUser(username))throw problem(409,'El nombre de usuario ya existe.');const created={id:crypto.randomUUID(),username,name,role:'student',active:true,mustChangePassword:true,version:1,...record};await store.createUser(created);return created});
+      const user=await locked('create:'+username,async()=>{if(await store.findUser(username))throw problem(409,'El nombre de usuario ya existe.');const created={id:crypto.randomUUID(),username,name,email,role:'student',active:true,mustChangePassword:true,version:1,...record};await store.createUser(created);return created});
       reply(res,201,{user:userView(user),password});return true;
      }
      const match=/^\/api\/admin\/students\/([a-zA-Z0-9-]{1,80})(\/reset)?$/.exec(route);

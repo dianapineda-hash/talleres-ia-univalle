@@ -71,7 +71,7 @@ test('Administración de participantes, revocación y ausencia de fechas o secre
  const f=await fixture();try{
   const admin=await f.login('administradora'),member=await f.login();
   const created=await f.request('/aula/api/admin/students',{method:'POST',cookie:admin.cookie,body:{username:'  Nuevo.1 ',name:'Profesora de empresa'}});
-  assert.equal(created.status,201);assert.equal(created.data.user.username,'nuevo.1');assert.equal(created.data.password.length,24);assert.equal(created.data.user.mustChangePassword,true);assert.equal(created.data.user.role,'student');assert.ok(await passwordMatches(created.data.password,await f.store.userById(created.data.user.id)));
+  assert.equal(created.status,201);assert.equal(created.data.user.username,'nuevo.1');assert.equal(created.data.user.email,null);assert.equal(created.data.password.length,24);assert.equal(created.data.user.mustChangePassword,true);assert.equal(created.data.user.role,'student');assert.ok(await passwordMatches(created.data.password,await f.store.userById(created.data.user.id)));
   assert.equal((await f.request('/aula/api/admin/students',{method:'POST',cookie:admin.cookie,body:{username:'nuevo.1',name:'Duplicado'}})).status,409);
   assert.equal((await f.request('/aula/api/admin/students',{method:'POST',cookie:admin.cookie,body:{username:'intruso',name:'Intruso',role:'admin'}})).status,400);
   const list=await f.request('/aula/api/admin/students',{cookie:admin.cookie});assert.equal(list.status,200);assert.equal(list.data.students.length,4);assert.ok(list.data.students.every(s=>s.role==='student'));
@@ -81,6 +81,22 @@ test('Administración de participantes, revocación y ausencia de fechas o secre
   assert.equal((await f.login()).status,401);
   await f.request('/aula/api/admin/students/student-1',{method:'PATCH',cookie:admin.cookie,body:{active:true}});
   const fresh=await f.login(),reset=await f.request('/aula/api/admin/students/student-1/reset',{method:'POST',cookie:admin.cookie,body:{}});assert.equal(reset.status,200);assert.equal((await f.request('/aula/api/session',{cookie:fresh.cookie})).data.user,null);assert.equal((await f.login('profesor',reset.data.password)).data.user.mustChangePassword,true);
+ }finally{await f.close()}
+});
+
+test('Correo opcional normalizado y validado, sin modificar el ingreso por usuario',async()=>{
+ const f=await fixture();try{
+  const admin=await f.login('administradora');
+  const create=body=>f.request('/aula/api/admin/students',{method:'POST',cookie:admin.cookie,body:{username:'correo.prueba',name:'Participante de prueba',...body}});
+  const created=await create({email:'  Docente@Example.TEST  '});assert.equal(created.status,201);assert.equal(created.data.user.email,'docente@example.test');
+  const stored=await f.store.userById(created.data.user.id);assert.equal(stored.email,'docente@example.test');assert.deepEqual(await f.store.progress(stored.id),[]);
+  const login=await f.login('correo.prueba',created.data.password);assert.equal(login.status,200);assert.equal(login.data.user.email,'docente@example.test');
+  assert.equal((await f.request('/aula/api/session',{cookie:login.cookie})).data.user.email,'docente@example.test');
+  assert.equal((await f.login('docente@example.test',created.data.password)).status,401);
+  const listed=await f.request('/aula/api/admin/students',{cookie:admin.cookie});assert.equal(listed.data.students.find(u=>u.id===stored.id).email,'docente@example.test');assert.equal(listed.data.students.find(u=>u.id==='student-1').email,null);
+  for(const [i,email]of [null,'', '   '].entries()){const r=await create({username:'sin.correo.'+i,email});assert.equal(r.status,201);assert.equal(r.data.user.email,null)}
+  const boundary='a'.repeat(244)+'@mail.test';assert.equal(boundary.length,254);assert.equal((await create({username:'correo.limite',email:boundary})).status,201);
+  for(const email of ['sin-arroba','a@dominio','a@@mail.test','a b@mail.test','<a>@mail.test',77,{},[],boundary+'x']){const r=await create({username:'correo.invalido',email});assert.equal(r.status,400,JSON.stringify(email));assert.ok(!await f.store.findUser('correo.invalido'))}
  }finally{await f.close()}
 });
 

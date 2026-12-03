@@ -1,11 +1,18 @@
 import {neon} from '@neondatabase/serverless';
 import fs from 'node:fs/promises';
 
-const userColumns='id, username, name, role, active, must_change_password AS "mustChangePassword", salt, hash, version';
-const publicColumns='id, username, name, role, active, must_change_password AS "mustChangePassword", version';
+const userColumns='id, username, name, email, role, active, must_change_password AS "mustChangePassword", salt, hash, version';
+const publicColumns='id, username, name, email, role, active, must_change_password AS "mustChangePassword", version';
 const progressColumns='course, unit, opened, answer, explained, completed, seconds';
 const userChanges={active:'active',mustChangePassword:'must_change_password',salt:'salt',hash:'hash',version:'version'};
 const progressChanges={opened:'opened',answer:'answer',explained:'explained',completed:'completed'};
+function optionalEmail(value){
+ if(value===null||value===undefined)return null;
+ if(typeof value!=='string')throw Object.assign(new Error('Revise el correo electrónico.'),{status:400});
+ const email=value.trim().toLowerCase();if(!email)return null;
+ if(email.length>254||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw Object.assign(new Error('Use un correo electrónico válido de hasta 254 caracteres.'),{status:400});
+ return email;
+}
 
 export class WorkshopStore {
  constructor(connectionString,{query}={}) {
@@ -13,17 +20,20 @@ export class WorkshopStore {
   this.sql=query||neon(connectionString);
  }
  async migrate() {
-  const source=await fs.readFile(new URL('./migrations/001-workshops.sql',import.meta.url),'utf8');
-  const statements=source.split(';').map(s=>s.trim()).filter(Boolean);
+  const directory=new URL('./migrations/',import.meta.url);
+  const files=(await fs.readdir(directory)).filter(name=>/^\d+[-_].*\.sql$/.test(name)).sort();
+  const statements=[];
+  for(const file of files){const source=await fs.readFile(new URL(file,directory),'utf8');statements.push(...source.split(';').map(s=>s.trim()).filter(Boolean));}
   await this.sql.transaction(statements.map(s=>this.sql.query(s,[])));
  }
- async ready(){await this.sql.query('SELECT id FROM workshop_users LIMIT 1',[]);}
+ async ready(){await this.sql.query('SELECT id, email FROM workshop_users LIMIT 1',[]);}
  async findUser(username){return (await this.sql.query(`SELECT ${userColumns} FROM workshop_users WHERE username=$1`,[String(username).trim().toLowerCase()]))[0]||null;}
  async userById(id){return (await this.sql.query(`SELECT ${userColumns} FROM workshop_users WHERE id=$1`,[id]))[0]||null;}
  async listStudents(){return this.sql.query(`SELECT ${publicColumns} FROM workshop_users WHERE role='student' ORDER BY lower(name), username`,[]);}
  async createUser(record){
   const {id,username,name,role='student',active=true,mustChangePassword=true,salt,hash,version=1}=record;
-  try{return (await this.sql.query(`INSERT INTO workshop_users(id,username,name,role,active,must_change_password,salt,hash,version) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING ${userColumns}`,[id,username,name,role,active,mustChangePassword,salt,hash,version]))[0];}
+  const email=optionalEmail(record.email);
+  try{return (await this.sql.query(`INSERT INTO workshop_users(id,username,name,role,active,must_change_password,salt,hash,version,email) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING ${userColumns}`,[id,username,name,role,active,mustChangePassword,salt,hash,version,email]))[0];}
   catch(e){if(e.code==='23505')throw Object.assign(new Error('Ese nombre de usuario ya está registrado.'),{status:409});throw e;}
  }
  async updateUser(id,patch){

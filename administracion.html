@@ -22,6 +22,7 @@
         <p>La cuenta permite retomar los talleres y consultar su avance. La primera entrada requiere cambiar la contraseña temporal.</p>
         <form id="student-form">
           <label for="student-name">Nombre del estudiante</label><input id="student-name" name="name" required minlength="2" maxlength="150" autocomplete="off">
+          <label for="student-email">Correo (opcional)</label><input id="student-email" name="email" type="email" maxlength="254" autocapitalize="none" spellcheck="false" autocomplete="off">
           <label for="student-username">Usuario de acceso</label><input id="student-username" name="username" required minlength="3" maxlength="60" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,59}" aria-describedby="username-help" autocapitalize="none" spellcheck="false" autocomplete="off">
           <p id="username-help" class="aside">Entre 3 y 60 caracteres: letras sin tildes o números. Puede incluir punto, guion y guion bajo.</p>
           <button type="submit">Crear cuenta</button>
@@ -36,7 +37,8 @@
       <div class="admin-layout">
         <aside>
           <h2>Estudiantes</h2>
-          <label for="student-search">Buscar por nombre o usuario</label><input id="student-search" class="admin-search" type="search" autocomplete="off">
+          <label for="student-search">Buscar un estudiante</label><input id="student-search" class="admin-search" type="search" autocomplete="off" aria-describedby="search-help">
+          <p id="search-help" class="aside">Puede escribir el correo o los datos de la cuenta.</p>
           <p id="student-count" class="aside"></p>
           <button id="refresh-students" class="secondary" type="button">Actualizar registros</button>
           <ul id="student-list" class="student-list"></ul>

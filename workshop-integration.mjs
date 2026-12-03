@@ -34,7 +34,8 @@ input.once('line',async line=>{
   };
   assert.equal((await request('/aula-contenido.js')).status,303);
   const admin=await request('/api/login',{method:'POST',body:{username:'admin.'+suffix,password}});assert.equal(admin.status,200);
-  const created=await request('/api/admin/students',{method:'POST',cookie:admin.cookie,body:{username:'estudiante.'+suffix,name:'Estudiante de verificación'}});assert.equal(created.status,201);
+  const email='estudiante.'+suffix+'@example.test';
+  const created=await request('/api/admin/students',{method:'POST',cookie:admin.cookie,body:{username:'estudiante.'+suffix,name:'Estudiante de verificación',email:' '+email.toUpperCase()+' '}});assert.equal(created.status,201);assert.equal(created.data.user.email,email);
   let student=await request('/api/login',{method:'POST',body:{username:created.data.user.username,password:created.data.password}});assert.equal(student.status,200);
   assert.equal((await request('/taller-2.html',{cookie:student.cookie})).status,303);
   const newPassword=crypto.randomBytes(24).toString('base64url');
@@ -50,9 +51,9 @@ input.once('line',async line=>{
   const saved=await request('/api/progress',{cookie:student.cookie});assert.equal(saved.data.progress[0].seconds,25);assert.equal(saved.data.progress[0].unit,7);assert.equal(saved.data.progress[0].answer,1);
   const administrator=await request('/api/login',{method:'POST',body:{username:'admin.'+suffix,password}});
   const report=await request('/api/admin/students',{cookie:administrator.cookie});
-  const user=report.data.students.find(s=>s.id===created.data.user.id);assert.ok(user);assert.equal(user.progress[0].completed,true);
+  const user=report.data.students.find(s=>s.id===created.data.user.id);assert.ok(user);assert.equal(user.progress[0].completed,true);assert.equal(user.email,email);
   assert.doesNotMatch(JSON.stringify(user),/createdAt|updatedAt|expires|timestamp|\d{4}-\d{2}-\d{2}/);
-  assert.match(reportHTML(user),/240 minutos/);assert.equal(studentCSV(user).split('\r\n').length,15);
+  assert.match(reportHTML(user),/240 minutos/);assert.ok(reportHTML(user).includes(email));assert.ok(studentCSV(user).includes(email));assert.equal(studentCSV(user).split('\r\n').length,15);
   console.log('Flujo con base de datos verificado: ingreso, cambio de contraseña, actividad 7 sin requisitos, aislamiento, duración, reinicio con persistencia e informe de ambos talleres.');
  }catch(e){console.error('La integración falló: '+e.name+(e.code?' '+e.code:''));process.exitCode=1;}
  finally{if(running)try{running.app.close();await new Promise(resolve=>running.server.close(resolve))}catch{}}

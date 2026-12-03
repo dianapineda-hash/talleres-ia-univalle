@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test core.test.js learning.test.js bench.test.js clone.test.js aula.test.js administracion.test.js workshop-app.test.mjs",
+    "test": "node --test core.test.js learning.test.js bench.test.js clone.test.js aula.test.js administracion.test.js workshop-app.test.mjs workshop-store.test.mjs",
     "build": "node build.mjs",
     "start": "node server.mjs"
   },

@@ -21,6 +21,24 @@ test('el reporte incluye ambos talleres y escapa datos de cuenta',()=>{
   assert.equal((html.match(/class="unit-report"/g)||[]).length,14);
   assert.ok(html.includes('Sin respuesta registrada.'));
 });
+test('incluye el correo sin interpretar HTML ni exportar credenciales',()=>{
+  const student={name:'Participante',username:'participante',email:'<img src=x>@example.org',password:'clave-que-no-debe-exportarse',active:true,progress:[]};
+  const html=reportHTML(student),csv=studentCSV(student);
+  assert.ok(html.includes('Correo: &lt;img src=x&gt;@example.org'));
+  assert.ok(!html.includes('<img src=x>'));
+  assert.ok(csv.startsWith('\uFEFF"Estudiante";"Usuario";"Correo";'));
+  assert.ok(csv.includes('"<img src=x>@example.org"'));
+  assert.ok(!html.includes(student.password));assert.ok(!csv.includes(student.password));
+  const formulaCSV=studentCSV({...student,email:'=formula@example.org'});
+  assert.ok(formulaCSV.includes('"\'=formula@example.org"'));
+});
+test('acepta cuentas anteriores sin correo',()=>{
+  for(const email of [null,undefined,'']){
+    const student={name:'Participante',username:'participante',email,progress:[]};
+    assert.ok(reportHTML(student).includes('Correo: No registrado.'));
+    assert.ok(studentCSV(student).includes('"Participante";"participante";"";"1";'));
+  }
+});
 test('protege el CSV de fórmulas y conserva comillas',()=>{
   for(const value of ['=1+2',' +SUM(A1)','@SUM(A1)','-1','\t=1'])assert.ok(csvCell(value).startsWith('"\''));
   assert.equal(csvCell('a"b'),'"a""b"');
