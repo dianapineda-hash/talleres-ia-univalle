@@ -1,6 +1,6 @@
 # Talleres de IA con acceso por usuario
 
-Los dos talleres conservan sus nombres y un programa de 240 minutos cada uno. Las actividades pueden abrirse en cualquier orden. El estudiante no necesita aportar archivos.
+Los dos talleres conservan sus nombres y un programa de lectura de 240 minutos cada uno. Los apartados pueden abrirse en cualquier orden. El estudiante no necesita aportar archivos ni entregar respuestas.
 
 ## Publicación
 
@@ -14,17 +14,17 @@ Rama desplegada del aula: codex/aula-con-acceso. El sitio estático conserva mai
 
 ## Cuentas
 
-La administradora crea participantes con nombre y usuario. El panel genera una contraseña temporal que debe cambiarse al ingresar. Permite restablecer contraseñas y desactivar cuentas. No hay registro abierto. Las contraseñas emplean scrypt con sal por cuenta. La cookie es HttpOnly, Secure en producción y SameSite=Strict. Las sesiones caducan y se invalidan al cambiar contraseña o desactivar la cuenta.
+La administradora crea participantes con nombre, correo y usuario. El panel genera una contraseña temporal que debe cambiarse al ingresar. Permite restablecer contraseñas y desactivar cuentas. No hay registro abierto. Las contraseñas emplean scrypt con sal por cuenta. La cookie es HttpOnly, Secure en producción y SameSite=Strict. Las sesiones caducan y se invalidan al cambiar contraseña o desactivar la cuenta.
 
-## Seguimiento
+## Recorridos de lectura
 
-Se conserva por participante y apartado la consulta, última respuesta del ejercicio, apertura de la explicación y marca de realización. También se acumula una duración en segundos. Las tablas de cuentas y progreso no contienen fechas ni horarios.
+El aula no guarda las consultas de apartados, respuestas, marcas de realización ni duración. Los casos y sus explicaciones se presentan como material de lectura. Se mantienen los audios, vídeos y referencias, sin formularios de respuesta ni controles de realización.
 
-No hay contador temporal visible al estudiante. Los pulsos requieren una pestaña visible, con foco e interacción durante los cinco minutos anteriores. El servidor calcula intervalos con reloj monotónico; el cliente no aporta segundos. Intervalos mayores de 45 segundos se descartan. Una persona no acumula tiempo simultáneo entre pestañas o talleres. Los relojes técnicos residen en memoria; no forman parte del historial de aprendizaje.
+Las rutas anteriores /api/progress y /api/pulse devuelven 410 a las cuentas autenticadas para impedir que pestañas antiguas envíen seguimiento. El cliente no usa pulsos, temporizadores de actividad ni almacenamiento del navegador. Las cuentas y sesiones de acceso siguen funcionando.
 
-El registro no prueba atención o comprensión y no acredita lectura fuera de la página. El informe separa el tiempo en actividades del tiempo de pausa frente a los 225 y 15 minutos previstos. Las marcas de realización son declaraciones del estudiante. El informe permite revisar las respuestas y respaldar una solicitud de certificación; no emite certificados.
+La administración gestiona las cuentas. No muestra historial de lectura ni informes de avance. La duración de cuatro horas describe el programa y no acredita tiempo cursado. El aula no emite certificados.
 
-El panel permite imprimir, guardar PDF o exportar CSV. Para excluir los metadatos que añade el navegador al imprimir, desactive Encabezados y pies de página. Los proveedores de alojamiento pueden conservar registros técnicos ajenos a las tablas del aula.
+Los datos históricos que pudieran existir en la tabla de progreso no se consultan ni se modifican con este cambio. Los proveedores de alojamiento pueden conservar registros técnicos ajenos a las tablas del aula.
 
 ## Datos y operación
 
@@ -32,7 +32,7 @@ Configure WORKSHOP_DATABASE_URL como secreto de Render, WORKSHOP_ORIGIN como ori
 
 La migración está en migrations/001-workshops.sql. workshop-provision.mjs recibe configuración por entrada protegida para preparar el esquema, validar persistencia en una rama de prueba o crear la primera administradora. No ejecute pruebas con personas ficticias en producción. El archivo de credenciales generado se excluye de Git.
 
-El proceso utiliza una instancia. Reiniciar exige ingresar de nuevo, pero conserva cuentas y progreso. Una caída de la base muestra error; no simula guardado. Cada estudiante consulta su propio progreso; el panel exige administración.
+El proceso utiliza una instancia. Reiniciar exige ingresar de nuevo y conserva las cuentas. Una caída de la base impide autenticar. El panel de cuentas exige administración.
 
 ## Comprobaciones
 

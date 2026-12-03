@@ -7,7 +7,7 @@ import {passwordRecord, passwordMatches} from './workshop-crypto.mjs';
 const SESSION_MS=8*60*60*1000;
 const COOKIE='aula_session';
 const publicFiles=new Set(['acceso.html','acceso.js','acceso.css','aula.css','media/logo-univalle.jpg']);
-const defaultPrivateFiles=['index.html','taller-1.html','taller-2.html','aula.js','aula.css','aula-contenido.js','administracion.html','administracion.js','seguimiento.js'];
+const defaultPrivateFiles=['index.html','taller-1.html','taller-2.html','aula.js','aula.css','aula-contenido.js','administracion.html','administracion.js'];
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg'};
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
 const problem=(status,message,code)=>Object.assign(new Error(message),{status,code});
@@ -19,13 +19,11 @@ function optionalEmail(value){
  if(email.length>254||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw problem(400,'Use un correo electrónico válido de hasta 254 caracteres.');
  return email;
 }
-const progressView=p=>({course:Number(p.course),unit:Number(p.unit),opened:!!p.opened,answer:p.answer===null||p.answer===undefined?null:Number(p.answer),explained:!!p.explained,completed:!!p.completed,seconds:Math.max(0,Math.floor(Number(p.seconds)||0))});
-
-/** A dedicated workshop application. Learning records contain no wall-clock fields. */
-export function createWorkshopApp({store,root,production=false,origin,courses,clock=()=>performance.now(),allowedFiles=defaultPrivateFiles}){
- if(!store||!root||!courses)throw new Error('Workshop store, private root and courses are required.');
+/** Account-protected reading routes, without learning activity records. */
+export function createWorkshopApp({store,root,production=false,origin,clock=()=>performance.now(),allowedFiles=defaultPrivateFiles}){
+ if(!store||!root)throw new Error('Workshop account store and private root are required.');
  const privateRoot=path.resolve(root),privateFiles=new Set(allowedFiles);
- const sessions=new Map(),attempts=new Map(),ledgers=new Map(),locks=new Map();
+ const sessions=new Map(),attempts=new Map(),locks=new Map();
  const configuredOrigin=origin||(production?'https://aula-ia-univalle.onrender.com':null);
  const randomPassword=()=>crypto.randomBytes(18).toString('base64url');
  const reply=(res,status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(body));};
@@ -64,23 +62,13 @@ export function createWorkshopApp({store,root,production=false,origin,courses,cl
   const key=digest(token),entry=sessions.get(key);if(!entry)return null;
   if(entry.expires<=now()){sessions.delete(key);return null}
   const user=await store.userById(entry.userId);
-  if(!user?.active||user.version!==entry.version){sessions.delete(key);ledgers.delete(entry.userId);return null}
+  if(!user?.active||user.version!==entry.version){sessions.delete(key);return null}
   return {key,user};
  }
  function requireUser(active){if(!active)throw problem(401,'Ingrese con su usuario y contraseña.');}
  function requireReady(active){requireUser(active);if(active.user.mustChangePassword)throw problem(403,'Cambie su contraseña temporal para continuar.','PASSWORD_CHANGE_REQUIRED');}
  function requireAdmin(active){requireReady(active);if(active.user.role!=='admin')throw problem(403,'Esta función corresponde a la administración.');}
- async function requireCurrent(active){
-  const current=await store.userById(active.user.id);
-  const entry=sessions.get(active.key);
-  if(!entry||entry.expires<=now()||!current?.active||current.version!==active.user.version)throw problem(401,'Ingrese nuevamente.');
-  requireReady({user:current});
- }
- function unit(data){
-  if(!Number.isInteger(data.course)||!Number.isInteger(data.unit)||!courses[data.course]||data.unit<1||data.unit>courses[data.course].units.length)throw problem(400,'Taller o actividad no válidos.');
- }
- const progress=async id=>(await store.progress(id)).map(progressView);
- const forgetUser=id=>{for(const [key,entry]of sessions)if(entry.userId===id)sessions.delete(key);ledgers.delete(id);};
+ const forgetUser=id=>{for(const [key,entry]of sessions)if(entry.userId===id)sessions.delete(key);};
  async function student(id){const found=await store.userById(id);if(!found||found.role!=='student')throw problem(404,'Participante no encontrado.');return found;}
  async function serve(req,res,file,active){
   if(!publicFiles.has(file)){
@@ -114,7 +102,7 @@ export function createWorkshopApp({store,root,production=false,origin,courses,cl
      attempts.delete(key);if(active)sessions.delete(active.key);setSession(res,user);reply(res,200,{user:userView(user)});return true;
     }
     if(req.method==='POST'&&route==='/api/logout'){
-     await read(req,[]);if(active){sessions.delete(active.key);ledgers.delete(active.user.id)}res.setHeader('Set-Cookie',cookie('',true));reply(res,200,{user:null});return true;
+     await read(req,[]);if(active)sessions.delete(active.key);res.setHeader('Set-Cookie',cookie('',true));reply(res,200,{user:null});return true;
     }
     if(req.method==='POST'&&route==='/api/password'){
      requireUser(active);rate(req,'password',8);const data=await read(req,['current','password']);
@@ -129,7 +117,7 @@ export function createWorkshopApp({store,root,production=false,origin,courses,cl
     if(route.startsWith('/api/admin/')){
      requireAdmin(active);
      if(req.method==='GET'&&route==='/api/admin/students'){
-      const students=[];for(const user of await store.listStudents()){if(user.role!=='student')continue;students.push({...userView(user),active:!!user.active,progress:await progress(user.id)})}reply(res,200,{students});return true;
+      const students=(await store.listStudents()).filter(user=>user.role==='student').map(user=>({...userView(user),active:!!user.active}));reply(res,200,{students});return true;
      }
      if(req.method==='POST'&&route==='/api/admin/students'){
       rate(req,'create',50);const data=await read(req,['username','name','email']);
@@ -151,28 +139,10 @@ export function createWorkshopApp({store,root,production=false,origin,courses,cl
      }
      throw problem(404,'Ruta no encontrada.');
     }
+    if(route==='/api/progress'||route==='/api/pulse'){
+     requireUser(active);reply(res,410,{error:'El taller ofrece un recorrido de lectura sin registro. El seguimiento de actividades ya no está disponible.'});return true;
+    }
     requireReady(active);
-    if(req.method==='GET'&&route==='/api/progress'){reply(res,200,{progress:await progress(active.user.id)});return true}
-    if(req.method==='PATCH'&&route==='/api/progress'){
-     const data=await read(req,['course','unit','opened','answer','explained','completed']);unit(data);const patch={};
-     for(const key of ['opened','explained','completed'])if(Object.hasOwn(data,key)){if(typeof data[key]!=='boolean')throw problem(400,'Estado de actividad no válido.');patch[key]=data[key]}
-     if(Object.hasOwn(data,'answer')){if(data.answer!==null&&data.answer!==0&&data.answer!==1)throw problem(400,'Respuesta no válida.');patch.answer=data.answer}
-     if(!Object.keys(patch).length)throw problem(400,'Indique el avance que desea guardar.');
-     await locked(active.user.id,async()=>{await requireCurrent(active);await store.saveProgress(active.user.id,data.course,data.unit,patch)});reply(res,200,{progress:await progress(active.user.id)});return true;
-    }
-    if(req.method==='POST'&&route==='/api/pulse'){
-     const data=await read(req,['course','unit','active','tabId']);unit(data);
-     if(typeof data.active!=='boolean'||typeof data.tabId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(data.tabId))throw problem(400,'Pulso de actividad no válido.');
-     const result=await locked(active.user.id,async()=>{
-      await requireCurrent(active);
-      const current=now(),previous=ledgers.get(active.user.id);let seconds=0,remainder=0;
-      const sameOwner=previous?.tabId===data.tabId&&previous.course===data.course&&previous.unit===data.unit;
-      if(previous?.active&&sameOwner){const elapsed=current-previous.last;if(elapsed>=0&&elapsed<=45000){const total=elapsed+previous.remainder;seconds=Math.floor(total/1000);remainder=total-seconds*1000}}
-      // Closing a hidden tab must not interrupt the visible tab's ledger.
-      if(data.active||sameOwner||!previous)ledgers.set(active.user.id,{last:current,active:data.active,tabId:data.tabId,course:data.course,unit:data.unit,remainder:data.active?remainder:0});
-      try{if(seconds)await store.addSeconds(active.user.id,data.course,data.unit,seconds);const records=await progress(active.user.id);return {seconds:records.find(p=>p.course===data.course&&p.unit===data.unit)?.seconds||0,totalSeconds:records.filter(p=>p.course===data.course).reduce((n,p)=>n+p.seconds,0)}}catch(error){ledgers.delete(active.user.id);throw error}
-     });reply(res,200,result);return true;
-    }
     throw problem(404,'Ruta no encontrada.');
    }
    if(!['GET','HEAD'].includes(req.method))throw problem(405,'Método no permitido.');
@@ -180,5 +150,5 @@ export function createWorkshopApp({store,root,production=false,origin,courses,cl
    await serve(req,res,route.slice(1),active);return true;
   }catch(error){reply(res,error.status||503,{error:error.status?error.message:'No fue posible guardar o consultar la información. Intente de nuevo.',...(error.code&&error.status?{code:error.code}:{})});return true}
  }
- return {handle,close(){sessions.clear();attempts.clear();ledgers.clear();locks.clear()}};
+ return {handle,close(){sessions.clear();attempts.clear();locks.clear()}};
 }

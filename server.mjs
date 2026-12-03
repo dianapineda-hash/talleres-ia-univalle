@@ -3,14 +3,13 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {WorkshopStore} from './workshop-store.mjs';
 import {createWorkshopApp} from './workshop-app.mjs';
-import {contenido} from './aula-contenido.js';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 const production=process.env.NODE_ENV==='production';
 if(!process.env.WORKSHOP_DATABASE_URL)throw new Error('Configure la conexión del aula antes de iniciar el servicio.');
 const store=new WorkshopStore(process.env.WORKSHOP_DATABASE_URL);
 await store.ready();
-const app=createWorkshopApp({store,root,production,origin:process.env.WORKSHOP_ORIGIN,courses:contenido.courses});
+const app=createWorkshopApp({store,root,production,origin:process.env.WORKSHOP_ORIGIN});
 const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
  let url;try{url=new URL(req.url,'http://localhost')}catch{res.writeHead(400);res.end();return}

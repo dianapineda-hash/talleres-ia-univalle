@@ -2,7 +2,7 @@ export const contenido = {
   "courses": {
     "1": {
       "title": "Uso de inteligencia artificial en la investigación",
-      "intro": "Trabaje con decisiones de administración de empresas. En cada actividad encontrará los datos del caso y una explicación que puede consultar cuando la necesite. No tiene que escribir respuestas ni aportar documentos.",
+      "intro": "El recorrido presenta decisiones de administración de empresas. Cada apartado reúne un caso y comentarios para acompañar la lectura. Puede consultar los materiales en el orden que prefiera.",
       "outcome": "Al terminar podrá formular una consulta de investigación y valorar qué evidencia permite sostener una recomendación a una empresa.",
       "units": [
         {
@@ -13,9 +13,9 @@ export const contenido = {
           "case": "Caso creado para el ejercicio. Una empresa de distribución tiene 80 asesores. La gerencia propone un día de trabajo desde casa para reducir las renuncias. Las salidas también podrían estar relacionadas con los turnos o con las comisiones.",
           "steps": [
             "Lea el caso. Piense en la decisión que debe tomar la gerencia antes de elegir una herramienta.",
-            "Compare las dos preguntas que aparecen debajo. Elija la que permita definir una comparación.",
+            "Las dos preguntas que aparecen debajo muestran cómo cambia el alcance de una investigación al precisar una comparación.",
             "Abra la explicación. Examine si el seguimiento permitiría conocer las razones de las salidas.",
-            "Consulte la lectura durante unos diez minutos. Luego pulse «Continuar». No necesita entregar una respuesta."
+            "Puede consultar la lectura durante unos diez minutos y continuar hacia cualquier apartado."
           ],
           "question": "¿Con qué pregunta comenzaría?",
           "options": [
@@ -45,8 +45,8 @@ export const contenido = {
           "steps": [
             "Lea la necesidad de la cooperativa. El trabajo comienza con un título, no con un documento de clientes.",
             "Revise la sección «Herramientas para consultar» del taller. Compare Elicit con ResearchRabbit.",
-            "Elija la función que necesita la cooperativa. Consulte después la explicación.",
-            "Abra el video si desea ver la interfaz. Termine la actividad con las lecturas; el acceso a cuentas externas es opcional."
+            "El comentario del caso relaciona la necesidad de la cooperativa con la función de cada herramienta.",
+            "El video permite conocer la interfaz. Las lecturas amplían el tema; el acceso a cuentas externas es opcional."
           ],
           "question": "¿Qué función conviene probar para ampliar los antecedentes desde el artículo conocido?",
           "options": [
@@ -74,9 +74,9 @@ export const contenido = {
           "concept": "Un promedio puede cambiar cuando cambia la composición de los grupos. Antes de recomendar una práctica, conviene revisar a quiénes representa cada cifra. Una descripción del resultado no demuestra el efecto de adoptar esa práctica.",
           "case": "Caso creado para el ejercicio. Dos sedes comerciales usan los métodos A y B. En la sede Norte, A logra 9 ventas en 10 contactos y B logra 72 en 90. En la sede Sur, A logra 27 en 90 y B logra 2 en 10. Un informe recomienda B porque obtiene 74 ventas por cada 100 contactos, frente a 36 de A.",
           "steps": [
-            "Calcule mentalmente la tasa de ventas de cada método en la sede Norte. Repita la comparación en la sede Sur.",
+            "Las tasas de ventas de cada método pueden leerse por separado en la sede Norte y la sede Sur.",
             "Compare esos resultados con el total del informe. Puede abrir la explicación para revisar las cuentas.",
-            "Suponga que cada sede aporta la mitad de los contactos. Elija qué método queda por encima con esa composición.",
+            "La comparación que atribuye a cada sede la mitad de los contactos cambia la composición del total.",
             "Lea el apartado de discusión del artículo de apoyo que le resulte pertinente. Cierre pensando qué información falta para recomendar un cambio."
           ],
           "question": "Con igual peso para las sedes, ¿qué resultado obtiene?",
@@ -111,8 +111,8 @@ export const contenido = {
           "case": "Caso creado para el ejercicio. Una investigadora estudia ausentismo en una cadena de hoteles. Dispone de entrevistas con información de salud. Para preparar el marco de referencia necesita conocer cómo se define el ausentismo en estudios de gestión de personas.",
           "steps": [
             "Lea la necesidad de la investigadora. Identifique qué parte puede resolverse sin consultar las entrevistas.",
-            "Compare las dos propuestas de búsqueda. Elija la que permita comenzar sin transmitir información de participantes.",
-            "Abra la explicación y lea el ejemplo de consulta. Puede realizar la actividad íntegramente aquí.",
+            "Las dos propuestas de búsqueda permiten examinar qué información se transmite al comenzar una consulta.",
+            "La explicación incluye un ejemplo de consulta que puede leer en esta página.",
             "Consulte la lectura sobre decisiones de gestión y examine qué responsabilidad conserva quien investiga."
           ],
           "question": "¿Cómo comenzaría la búsqueda?",
@@ -141,9 +141,9 @@ export const contenido = {
           "concept": "La IA puede presentar una interpretación como si fuera un dato. Para revisarla, conviene buscar la frase que conecta lo observado con la conclusión. Si esa conexión requiere información que no está disponible, la conclusión debe limitarse.",
           "case": "Caso creado para el ejercicio. Un acta de una empresa señala: «Las personas que participaron en la votación aprobaron cambiar los turnos». Una nota añade: «Cuatro trabajadores se retiraron antes de votar; no consta el motivo». El asistente redacta: «Toda la plantilla respaldó el cambio».",
           "steps": [
-            "Lea el acta y la nota. No necesita otro material para resolver el caso.",
+            "El acta y la nota contienen la información que sustenta los comentarios del caso.",
             "Compare el alcance de «personas que participaron» con el de «toda la plantilla».",
-            "Elija la redacción que respete la información disponible. Revise la explicación.",
+            "Las redacciones comentadas permiten examinar el alcance de la información disponible.",
             "Piense qué evidencia permitiría conocer la opinión de quienes se retiraron. Consulte después las lecturas."
           ],
           "question": "¿Qué conclusión puede conservar?",
@@ -173,9 +173,9 @@ export const contenido = {
           "case": "Caso creado para el ejercicio. Una pyme quiere usar IA para preparar borradores de respuesta a reclamaciones. En diez pruebas, ocho borradores respetan las condiciones de venta y dos prometen devoluciones que la empresa no ofrece.",
           "steps": [
             "Lea los resultados. Considere quién tendría que corregir cada promesa y qué ocurriría si llegara a un cliente.",
-            "Elija una decisión de uso. Consulte la explicación para valorar su alcance.",
+            "El comentario examina una decisión de uso y el alcance de la revisión de los borradores.",
             "Revise el resumen de Generative AI at Work pensando en la diferencia entre productividad y cumplimiento de condiciones.",
-            "Continúe al taller 2 cuando lo desee. Puede marcar la actividad como realizada; esto no condiciona el acceso al siguiente taller."
+            "Puede pasar al taller 2 o volver a cualquiera de las lecturas cuando lo desee."
           ],
           "question": "¿Qué uso permitiría con la información del caso?",
           "options": [
@@ -200,7 +200,7 @@ export const contenido = {
     },
     "2": {
       "title": "Cree su clon de investigación y sus primeros productos",
-      "intro": "Aquí «clon» nombra un asistente configurado para una tarea de investigación. No representa su criterio ni su identidad. Puede construir su encargo y probarlo con casos incluidos. Su cuenta conserva el avance; no necesita enviar documentos.",
+      "intro": "Aquí «clon» nombra un asistente configurado para una tarea de investigación. No representa su criterio ni su identidad. Los casos muestran cómo formular un encargo y examinar sus respuestas. El recorrido se realiza mediante lectura, sin registro de avance.",
       "outcome": "Al terminar podrá definir una tarea para un asistente y decidir qué pruebas necesita antes de utilizar sus respuestas.",
       "units": [
         {
@@ -211,9 +211,9 @@ export const contenido = {
           "case": "Caso creado para el ejercicio. Una investigadora analiza la relación entre tiempos de entrega y permanencia de clientes de una distribuidora. Quiere un asistente que formule preguntas para una revisión de literatura. El asistente no dispone de datos de clientes.",
           "steps": [
             "Lea la necesidad de la investigadora. Piense en una tarea que pueda resolverse sin acceder a información de la empresa.",
-            "Compare los encargos y elija el que permita revisar el resultado.",
+            "Los encargos comentados muestran qué condiciones permiten revisar una respuesta.",
             "Abra el modelo de encargo. Compruebe si pide formular preguntas o inventar resultados.",
-            "Consulte el video y la lectura durante el tiempo restante. Puede avanzar sin abrir servicios externos."
+            "El video y la lectura amplían el caso. Puede continuar sin abrir servicios externos."
           ],
           "question": "¿Qué encargo usaría?",
           "options": [
@@ -242,8 +242,8 @@ export const contenido = {
           "case": "Caso creado para el ejercicio. Regla de marzo: devolución dentro de 15 días. Borrador de julio: se propone ampliar a 30 días. Acuerdo aprobado en agosto: 30 días para compras desde el 1 de septiembre; las anteriores mantienen 15 días. La consulta se refiere a una compra del 20 de agosto.",
           "steps": [
             "Lea las reglas dentro de esta página. El borrador de julio no acredita un cambio vigente.",
-            "Elija el plazo de devolución para la compra del 20 de agosto.",
-            "Abra la explicación. Repita el razonamiento con una compra del 1 de septiembre.",
+            "Los comentarios examinan qué plazo de devolución corresponde a la compra del 20 de agosto.",
+            "La explicación permite comparar el tratamiento de una compra del 20 de agosto con otra del 1 de septiembre.",
             "Piense qué debería preguntar el asistente cuando la consulta omite la fecha de compra. Luego continúe."
           ],
           "question": "¿Qué plazo corresponde a la compra del 20 de agosto?",
@@ -272,8 +272,8 @@ export const contenido = {
           "concept": "Una tabla de revisión organiza lo que cada estudio permite conocer. La coincidencia de un término puede ocultar medidas diferentes. Antes de comparar resultados hay que revisar la definición de cada medida.",
           "case": "Caso creado para el ejercicio. Estudio A llama «lealtad» a la intención de volver a comprar, medida en una encuesta a 120 clientes. Estudio B usa la recompra observada durante un año en 300 cuentas. Un borrador reúne ambos resultados bajo «clientes que volvieron».",
           "steps": [
-            "Lea las descripciones de A y B. Toda la información para este ejercicio está en la página.",
-            "Compare intención declarada con compra observada. Elija cómo presentaría las medidas.",
+            "Las descripciones de A y B reúnen la información utilizada en los comentarios.",
+            "La comparación entre intención declarada y compra observada exige precisar la medida empleada en cada estudio.",
             "Abra la explicación y examine el modelo de tabla descrito.",
             "Piense en una búsqueda por título o por pregunta que permita encontrar estudios con cada definición. No necesita realizarla para continuar."
           ],
@@ -308,9 +308,9 @@ export const contenido = {
           "concept": "Retirar una fuente no aísla su efecto si la conversación conserva una respuesta anterior. Para comparar condiciones, hay que examinar qué información está disponible en cada una.",
           "case": "Caso creado para el ejercicio. Dato A: en 40 pedidos, 8 llegaron tarde. Dato B: el área de operaciones revisó los tiempos de entrega. Con ambos datos, un asistente responde «el 20 % llegó tarde». Al quitar A, mantiene la cifra en la misma conversación.",
           "steps": [
-            "Calcule 8 dividido entre 40. Confirme que la primera respuesta se apoya en A.",
-            "Imagine que el asistente recibe B en una conversación que no contiene el dato A ni la respuesta anterior.",
-            "Elija qué comportamiento esperaría. Abra después la explicación.",
+            "La proporción de 8 entre 40 corresponde al 20 %. La primera respuesta se apoya en A.",
+            "La segunda condición presenta B en una conversación que no contiene el dato A ni la respuesta anterior.",
+            "Los comentarios examinan qué respuesta permite sostener la información disponible en esa condición.",
             "Examine la lectura sobre fiabilidad. Relacione la prueba del caso con el control de información disponible."
           ],
           "question": "¿Qué debería responder con B y sin acceso al historial anterior?",
@@ -339,9 +339,9 @@ export const contenido = {
           "concept": "La proporción de aciertos no determina por sí misma qué asistente conviene. La decisión también depende de qué ocurre cuando se equivoca y del trabajo que exige revisar una abstención.",
           "case": "Caso creado para el ejercicio. En 20 consultas sobre proveedores, A responde 18: acierta 16 y falla 2. B responde 10 y acierta las 10. Una abstención exige una unidad de revisión. Cada error cuesta cinco unidades. Las respuestas correctas no añaden costo en este modelo.",
           "steps": [
-            "Calcule el costo de A: dos errores y dos abstenciones. Calcule después el de B: diez abstenciones.",
-            "Elija el asistente con menor costo bajo esa regla.",
-            "Abra la explicación. Cambie el costo de cada error de cinco a dos y compare de nuevo.",
+            "El costo de A reúne dos errores y dos abstenciones. El de B corresponde a diez abstenciones.",
+            "Los comentarios comparan ambos asistentes bajo la misma regla de costo.",
+            "La explicación muestra qué ocurre al cambiar el costo de cada error de cinco a dos unidades.",
             "Pregúntese quién asume el costo en una empresa. La decisión puede cambiar si una equivocación llega a un proveedor."
           ],
           "question": "Con un costo de cinco unidades por error, ¿qué elección hace?",
@@ -371,9 +371,9 @@ export const contenido = {
           "case": "Caso creado para el ejercicio. Un grupo estudia reclamos de clientes. Su asistente formula preguntas de revisión, pero al redactar conclusiones añade motivos de abandono que no aparecen en las fuentes. El equipo debe decidir qué función conservar.",
           "steps": [
             "Lea el caso. Identifique la tarea que aportó algo al equipo y la tarea que produjo afirmaciones sin respaldo.",
-            "Elija la propuesta que mantenga el trabajo dentro de lo comprobado.",
+            "Las propuestas comentadas permiten examinar el alcance de la información comprobada.",
             "Abra la explicación. Revise la herramienta de búsqueda que usaría para ampliar antecedentes.",
-            "Continúe a la sección de recursos cuando lo desee. Puede marcar esta actividad como realizada sin que ello condicione la navegación."
+            "Puede consultar la sección de recursos o volver a cualquiera de las lecturas cuando lo desee."
           ],
           "question": "¿Qué propuesta presenta al equipo?",
           "options": [
