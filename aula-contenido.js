@@ -448,7 +448,7 @@ export const contenido = {
       "title": "Demostraciones de búsqueda de Elicit",
       "url": "https://support.elicit.com/en/articles/14757553-elicit-s-youtube-channel-tutorials-tips-news",
       "origin": "Elicit",
-      "support": "https://elicit.com/pricing",
+      "support": "https://support.elicit.com/en/articles/14757543-getting-started-with-elicit-which-workflow-should-i-use",
       "language": "Inglés",
       "note": "La página del proveedor reúne sus videos. Elija una demostración de búsqueda de artículos. Examine cómo se vuelve desde una respuesta a la fuente; omita las funciones de importación."
     }
@@ -456,11 +456,11 @@ export const contenido = {
   "tools": [
     {
       "name": "Elicit",
-      "url": "https://elicit.com/",
-      "source": "https://elicit.com/pricing",
+      "url": "https://elicit.com/users/auth?show=signin",
+      "source": "https://support.elicit.com/en/articles/14757543-getting-started-with-elicit-which-workflow-should-i-use",
       "use": "Para explorar literatura a partir de una pregunta y examinar las referencias de la respuesta.",
       "example": "¿Qué relación estudia la literatura entre tiempos de entrega y recompra de clientes?",
-      "limit": "Plan Basic con acceso gratuito y límites. Las funciones y cuotas dependen del plan. Revise los resultados en sus fuentes; una respuesta no acredita exhaustividad."
+      "limit": "Acceso gratuito con el plan Basic. Inicie sesión o cree una cuenta y conserve ese plan para practicar. Las consultas tienen límites de uso. Revise los resultados en sus fuentes."
     },
     {
       "name": "Consensus",
@@ -468,32 +468,31 @@ export const contenido = {
       "source": "https://www.consensus.app/home/resources/learn/",
       "use": "Para explorar preguntas mediante respuestas vinculadas con literatura académica.",
       "example": "¿Cómo se ha estudiado la relación entre trabajo desde casa y renuncias de empleados?",
-      "limit": "Permite comenzar una búsqueda gratuita. Algunas funciones requieren un plan. Consulte sus condiciones antes de crear una cuenta; no hace falta una cuenta para resolver estos talleres."
+      "limit": "Use el plan Free para practicar sin pagar. La plataforma puede solicitar una cuenta. Algunas funciones de IA tienen límites de uso; consulte las referencias que acompañan la respuesta."
     },
     {
       "name": "ResearchRabbit",
-      "url": "https://www.researchrabbit.ai/",
-      "source": "https://www.researchrabbit.ai/pricing",
+      "url": "https://app.researchrabbit.ai/",
+      "source": "https://www.researchrabbit.ai/help/tutorials",
       "use": "Para explorar relaciones entre publicaciones desde un título o un DOI.",
       "example": "Use el DOI 10.1038/s41586-024-07500-2 como referencia de partida para estudiar trabajo desde casa.",
-      "limit": "Dispone de un plan gratuito. Un mapa depende de sus referencias de partida y no representa toda la literatura."
+      "limit": "Cree una cuenta o ingrese con la que tenga y mantenga el plan Free. Puede practicar con la búsqueda y los mapas gratuitos. Un mapa depende de sus referencias de partida y no representa toda la literatura."
     },
     {
       "name": "Litmaps",
-      "url": "https://www.litmaps.com/",
-      "source": "https://www.litmaps.com/pricing",
+      "url": "https://app.litmaps.com/",
+      "source": "https://docs.litmaps.com/en/collections/8541861-how-to-use-litmaps",
       "use": "Para explorar conexiones entre trabajos y ampliar antecedentes por citación.",
       "example": "Busque el título Generative AI at Work y examine qué trabajos aparecen relacionados.",
-      "limit": "Dispone de un plan gratuito con límites y planes de pago. Compruebe las cuotas en la página del proveedor. La cercanía en el mapa no equivale a apoyo entre hallazgos."
+      "limit": "Ingrese o cree una cuenta y elija el plan Free. La versión gratuita limita el número de mapas y artículos. La cercanía en el mapa no equivale a apoyo entre hallazgos."
     },
     {
-      "name": "Scite",
-      "url": "https://scite.ai/",
-      "source": "https://scite.ai/features",
-      "use": "Para examinar el contexto en que un trabajo cita a otro.",
-      "example": "Busque una referencia por su DOI y lea el pasaje de una cita antes de aceptar su clasificación.",
-      "limit": "El acceso completo requiere suscripción o licencia de la institución. La prueba temporal no equivale a gratuidad permanente. La clasificación automática de una cita requiere revisión.",
-      "pricing": "https://scite.ai/pricing"
+      "name": "Semantic Scholar",
+      "url": "https://www.semanticscholar.org/",
+      "source": "https://webflow.semanticscholar.org/product/tutorials",
+      "use": "Para buscar literatura con apoyo de IA y explorar sus referencias.",
+      "example": "Busque el título Generative AI at Work. Abra su ficha y examine los trabajos que lo citan antes de ampliar la búsqueda sobre atención al cliente.",
+      "limit": "La búsqueda es gratuita y no requiere iniciar sesión. El acceso al texto completo depende del editor. Las sugerencias de la herramienta requieren revisión de las fuentes."
     },
     {
       "name": "Perplexity",
@@ -501,7 +500,7 @@ export const contenido = {
       "source": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
       "use": "Para localizar información en la web y seguir los enlaces hasta la fuente.",
       "example": "Busque qué organismo publica estadísticas sobre creación de empresas en Colombia; compruebe la respuesta en el portal del organismo.",
-      "limit": "Su cobertura incluye fuentes de distinto tipo. Una respuesta de la web no reemplaza una revisión de literatura. Compruebe las condiciones de acceso del servicio."
+      "limit": "Use la búsqueda del plan Standard gratuito. Algunas funciones tienen límites de uso. Su cobertura incluye fuentes de distinto tipo; compruebe la respuesta en el portal citado."
     }
   ]
 };
