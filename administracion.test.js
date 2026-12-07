@@ -59,14 +59,14 @@ test('la constancia contiene ambos talleres y no incorpora fechas o contraseñas
   assert.equal((html.match(/class="report-course"/g)||[]).length,2);
   assert.ok(html.includes('Constancia de recorrido de contenidos'));
   assert.ok(html.includes('1 de 6 apartados finalizados.'));
-  assert.ok(html.includes('las correcciones confirmadas por la administración se identifican en la constancia.'));
+  assert.ok(html.includes('«Verificado» indica que existe un registro de finalización confirmado.'));
   assert.equal(csv.split('\r\n').length,13);
   assert.ok(csv.includes('"persona@example.org"'));
   assert.ok(csv.includes('"Finalizado"'));assert.ok(csv.includes('"En lectura"'));assert.ok(csv.includes('"Pendiente"'));
   assert.ok(!csv.includes('Fecha')&&!csv.includes('Tiempo')&&!csv.includes('Respuesta'));
   for(const output of [html,csv]){assert.ok(!output.includes(student.password));assert.ok(!output.includes(student.createdAt));}
 });
-test('identifica la confirmación administrativa y la detección al final sin exponer fuentes inválidas',()=>{
+test('presenta las finalizaciones confirmadas como verificadas y conserva su procedencia',()=>{
   const marker='2050-10-12T08:30:00Z';
   const student={name:'Participante',username:'participante',reading:[
     {course:1,unit:1,completed:true,completionSource:'admin_confirmation',completedAt:marker},
@@ -76,15 +76,17 @@ test('identifica la confirmación administrativa y la detección al final sin ex
     {course:1,unit:5,completed:true,completionSource:'<script>alert(1)</script>'}
   ]};
   const summary=readingSummary(student,1);
-  assert.equal(summary.items[0].confirmation,'Administración');
+  assert.equal(summary.items[0].confirmation,'Verificado');
   assert.equal(summary.items[0].completionSource,'admin_confirmation');
-  assert.equal(summary.items[1].confirmation,'Final del apartado');
+  assert.equal(summary.items[1].confirmation,'Verificado');
+  assert.equal(summary.items[1].completionSource,'end_of_section');
   assert.equal(summary.items[2].confirmation,'Pendiente');
   assert.equal(summary.items[3].confirmation,'No informada');
   assert.equal(summary.items[3].completionSource,null);
   const html=accountHTML(student),csv=receiptCSV(student);
-  assert.ok(html.includes('<td>Administración</td>'));assert.ok(html.includes('<td>Final del apartado</td>'));
-  assert.ok(csv.includes('"Confirmación"'));assert.ok(csv.includes('"Administración"'));assert.ok(csv.includes('"Final del apartado"'));
+  assert.equal((html.match(/<td>Verificado<\/td>/g)||[]).length,2);
+  assert.ok(csv.includes('"Confirmación"'));assert.equal((csv.match(/"Verificado"/g)||[]).length,2);
+  for(const output of [html,csv]){assert.ok(!output.includes('Administración'));assert.ok(!output.includes('Final del apartado'));}
   for(const output of [html,csv]){assert.ok(!output.includes('<script>'));assert.ok(!output.includes(marker));}
 });
 test('el CSV protege datos de cuenta frente a fórmulas',()=>{

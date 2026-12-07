@@ -81,9 +81,9 @@ input.once('line',async line=>{
   assert.ok(accountHTML(user).includes(email));assert.deepEqual(user.reading,beforeRestart);
   assert.equal(readingSummary(user,1).status,'En curso');assert.equal(readingSummary(user,2).status,'Finalizado');
   assert.equal(readingSummary(user,1).count,1);assert.equal(readingSummary(user,2).count,6);
-  const csv=receiptCSV(user);assert.ok(csv.includes(email));assert.ok(csv.includes('Administración'));assert.ok(csv.includes('Final del apartado'));assert.equal(csv.split('\r\n').length,13);assert.doesNotMatch(csv,/\d{4}-\d{2}-\d{2}|timestamp|password|Contraseña|Minutos|Segundos/);
+  const csv=receiptCSV(user);assert.ok(csv.includes(email));assert.equal((csv.match(/"Verificado"/g)||[]).length,7);assert.ok(!csv.includes('Administración'));assert.ok(!csv.includes('Final del apartado'));assert.equal(csv.split('\r\n').length,13);assert.doesNotMatch(csv,/\d{4}-\d{2}-\d{2}|timestamp|password|Contraseña|Minutos|Segundos/);
   assert.equal(trackingCalls,0);assert.deepEqual(await store.progress(created.data.user.id),[]);
-  console.log('Verificado: apertura sin finalización, finalización persistente, confirmación identificada y constancias sin fechas ni duración.');
+  console.log('Verificado: apertura sin finalización, finalización persistente, procedencia conservada y constancias sin fechas ni duración.');
  }catch(e){console.error('La integración falló: '+e.name+(e.code?' '+e.code:''));process.exitCode=1;}
  finally{if(running)try{running.app.close();await new Promise(resolve=>running.server.close(resolve))}catch{}}
 });

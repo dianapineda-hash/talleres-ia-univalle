@@ -17,7 +17,7 @@ export function readingSummary(student, courseId) {
   const items = course.units.map((unit,index) => {
     const opened = records.has(index+1), record = records.get(index+1), completed = record?.completed === true;
     const completionSource = completed ? record.completionSource : null;
-    const confirmation = !completed ? 'Pendiente' : completionSource === 'admin_confirmation' ? 'Administración' : completionSource === 'end_of_section' ? 'Final del apartado' : 'No informada';
+    const confirmation = !completed ? 'Pendiente' : completionSource ? 'Verificado' : 'No informada';
     return {unit:index+1,title:unit.title,pause:!!unit.pause,opened,completed,completionSource,confirmation,status:completed ? 'Finalizado' : opened ? 'En lectura' : 'Pendiente'};
   }).filter(item => !item.pause);
   const count = items.filter(item => item.completed).length;
@@ -41,7 +41,7 @@ export function receiptCSV(student) {
 }
 
 function receptionHTML(student) {
-  return `<h2>Constancia de recorrido de contenidos</h2><p>La finalización se registra al llegar al final del apartado; las correcciones confirmadas por la administración se identifican en la constancia.</p>${Object.keys(contenido.courses).map(courseId => {
+  return `<h2>Constancia de recorrido de contenidos</h2><p>La constancia presenta el estado de los contenidos. «Verificado» indica que existe un registro de finalización confirmado.</p>${Object.keys(contenido.courses).map(courseId => {
     const summary = readingSummary(student,courseId);
     return `<section class="report-course"><p class="eyebrow">Taller ${esc(courseId)}</p><h2>${esc(summary.title)}</h2><p><strong>${esc(summary.status)}</strong></p><p>${summary.count} de ${summary.total} apartados finalizados.</p><div class="table-wrap"><table><caption>Estado de los contenidos</caption><thead><tr><th scope="col">Apartado</th><th scope="col">Contenido</th><th scope="col">Estado</th><th scope="col">Confirmación</th></tr></thead><tbody>${summary.items.map(item => `<tr><th scope="row">${item.unit}</th><td>${esc(item.title)}</td><td>${esc(item.status)}</td><td>${esc(item.confirmation)}</td></tr>`).join('')}</tbody></table></div></section>`;
   }).join('')}`;
