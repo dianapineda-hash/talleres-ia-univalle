@@ -7,7 +7,7 @@ import {passwordRecord, passwordMatches} from './workshop-crypto.mjs';
 const SESSION_MS=8*60*60*1000;
 const COOKIE='aula_session';
 const publicFiles=new Set(['acceso.html','acceso.js','acceso.css','aula.css','media/logo-univalle.jpg']);
-const defaultPrivateFiles=['index.html','taller-1.html','taller-2.html','aula.js','aula.css','aula-contenido.js','administracion.html','administracion.js'];
+const defaultPrivateFiles=['index.html','taller-1.html','taller-2.html','aula.js','aula.css','aula-contenido.js','aula-vista.js','aula-ejemplo.js','aula-ejemplo-datos.js','administracion.html','administracion.js'];
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg'};
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
 const problem=(status,message,code)=>Object.assign(new Error(message),{status,code});

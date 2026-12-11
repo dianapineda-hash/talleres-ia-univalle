@@ -1,0 +1,46 @@
+import {ejemploAsistente} from './aula-ejemplo-datos.js';
+
+const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const fieldLabels=new Set(['Diseño y participantes','Diseño y unidades','Medidas','Contenido','Resultado','Alcance']);
+const paragraphs=text=>String(text).split(/\n\s*\n/).filter(Boolean).map(part=>fieldLabels.has(part)?`<p class="assistant-field"><strong>${escapeHTML(part)}</strong></p>`:`<p>${escapeHTML(part)}</p>`).join('');
+const externalLink=(url,label)=>`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} ↗</a>`;
+
+export const assistantSections=ejemploAsistente.sections.map(({key,title,unit})=>({key,title,unit}));
+
+function renderBlock(block,sectionKey,index){
+ switch(block.type){
+  case 'p':return paragraphs(block.text);
+  case 'h3':return `<h4>${escapeHTML(block.text)}</h4>`;
+  case 'box':return `<div class="case assistant-box"><h4>${escapeHTML(block.title)}</h4>${paragraphs(block.text)}</div>`;
+  case 'table':return `<div class="table-wrap" role="region" aria-label="${escapeHTML(ejemploAsistente.sections.find(s=>s.key===sectionKey)?.title||'Tabla del ejemplo')}" tabindex="0"><table class="book-table"><thead><tr>${block.headers.map(header=>`<th scope="col">${escapeHTML(header)}</th>`).join('')}</tr></thead><tbody>${block.rows.map(row=>`<tr>${row.map(cell=>`<td>${paragraphs(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  case 'link':return `<p>${externalLink(block.url,block.label)}</p>`;
+  case 'internal':return `<p><a href="#${escapeHTML(block.key)}">${escapeHTML(block.label)}</a></p>`;
+  default:throw new Error(`Unsupported assistant block ${block.type} in ${sectionKey} at ${index}`);
+ }
+}
+
+function renderBlocks(section){
+ let html='';
+ for(let index=0;index<section.blocks.length;index++){
+  const block=section.blocks[index];
+  if(block.type==='step'){
+   const steps=[];
+   while(index<section.blocks.length&&section.blocks[index].type==='step')steps.push(section.blocks[index++].text.replace(/^\d+\.\s*/,''));
+   index--;
+   html+=`<ol class="assistant-steps">${steps.map(step=>`<li>${escapeHTML(step)}</li>`).join('')}</ol>`;
+  }else html+=renderBlock(block,section.key,index);
+ }
+ return html;
+}
+
+export function assistantLinksHTML(unit){
+ const sections=assistantSections.filter(section=>Number(section.unit)===Number(unit));
+ if(!sections.length)return '';
+ return `<section class="assistant-unit-links"><h3>El asistente en esta actividad</h3><p>Los siguientes apartados desarrollan esta parte del ejemplo de Contraste.</p><ul>${sections.map(section=>`<li><a href="#${escapeHTML(section.key)}">${escapeHTML(section.title)}</a></li>`).join('')}</ul></section>`;
+}
+
+export function assistantHTML(sectionKeys){
+ const allowed=sectionKeys===undefined?null:new Set(Array.isArray(sectionKeys)?sectionKeys:[sectionKeys]);
+ const sections=ejemploAsistente.sections.filter(section=>!allowed||allowed.has(section.key));
+ return `<section id="ejemplo-asistente" class="assistant-example" aria-labelledby="assistant-heading"><p class="eyebrow">Taller 2 · Ejemplo completo</p><h2 id="assistant-heading">${escapeHTML(ejemploAsistente.title)}</h2>${paragraphs(ejemploAsistente.intro)}<p>Los apartados del ejemplo acompañan las actividades del taller. Las rutas de ChatGPT y Acrobat permiten realizar el mismo ejercicio; puede elegir una.</p><nav class="assistant-index" aria-label="Apartados del ejemplo"><ul>${sections.map(section=>`<li><a href="#${escapeHTML(section.key)}">${escapeHTML(section.title)}</a></li>`).join('')}</ul></nav>${sections.map(section=>`<section id="${escapeHTML(section.key)}" class="assistant-section" aria-labelledby="${escapeHTML(section.key)}-heading"><h3 id="${escapeHTML(section.key)}-heading">${escapeHTML(section.title)}</h3>${renderBlocks(section)}<p class="assistant-return"><a href="#unidad-${section.unit}">Volver a la actividad del taller</a> · <a href="#ejemplo-asistente">Volver al índice del ejemplo</a></p></section>`).join('')}</section>`;
+}

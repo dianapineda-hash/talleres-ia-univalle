@@ -10,11 +10,11 @@ test('cada lectura conserva el caso, los comentarios y sus recursos',()=>{
  for(const [id,c]of Object.entries(contenido.courses))for(const [i,u]of c.units.entries()){
   if(u.pause)continue;
   assert.equal(u.steps.length,4);assert.equal(u.options.length,u.feedback.length);
-  assert.ok(u.correct>=0&&u.correct<u.options.length);assert.match(u.case,/Caso creado para el ejercicio/);
+  assert.equal(u.correct,null);assert.ok(u.case.length>40);assert.ok(u.demonstration);assert.ok(u.deepening);assert.equal(u.time_plan.reduce((sum,item)=>sum+item.minutes,0),u.minutes);
   assert.ok(u.reads.length>=2);for(const k of u.reads)assert.ok(contenido.readings[k]);
   assert.ok(contenido.videos[u.video]);const html=unitHTML(id,i);
   assert.match(html,/Lecturas recomendadas/);assert.match(html,/Video de apoyo/);
-  for(const comment of u.feedback)assert.ok(html.includes(comment.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\"','&quot;').replaceAll("'",'&#39;')));
+  for(const comment of u.feedback.flatMap(text=>text.split(/\n\s*\n/)))assert.ok(html.includes(comment.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\"','&quot;').replaceAll("'",'&#39;')));
   assert.doesNotMatch(html,/data-choice|complete-unit|<input|<textarea|<form|<fieldset/);
  }
 });
@@ -45,7 +45,7 @@ test('todas las lecturas conservan acceso directo sin condiciones ni estados gua
 test('la cabecera respeta el rol y escapa los datos de la cuenta',()=>{
  assert.doesNotMatch(headerHTML({name:'<script>',username:'ana',role:'student'}),/href="administracion.html"|<script>/);
  assert.match(headerHTML({name:'Diana',username:'admin',role:'admin'}),/href="administracion.html"/);
- assert.match(footerHTML(),/no incluye respuestas, fechas ni tiempos de consulta/);
+ assert.match(footerHTML(),/no incluye respuestas ni tiempos de consulta/);
 });
 
 test('los recursos permanecen fuera de la página hasta elegir abrirlos',()=>{

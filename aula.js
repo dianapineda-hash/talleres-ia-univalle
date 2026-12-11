@@ -1,27 +1,7 @@
 import {contenido} from './aula-contenido.js';
-export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
-export function unitHTML(id,pos){
- const u=contenido.courses[id].units[pos];
- if(u.pause)return `<p class="eyebrow">Pausa · 15 minutos</p><h2 id="unit-heading" tabindex="-1">Tome una pausa</h2><p>Puede descansar antes de continuar. Cuando quiera retomar, elija cualquier apartado en el menú.</p>`;
- const v=contenido.videos[u.video];
- const yt=/[?&]v=([a-zA-Z0-9_-]{11})/.exec(v.url);
- return `<p class="eyebrow">Lectura ${pos+1} · ${u.minutes} minutos previstos</p><h2 id="unit-heading" tabindex="-1">${esc(u.title)}</h2><p class="goal">${esc(u.goal)}</p>
- <section><h3>Antes de empezar</h3><p>${esc(u.concept)}</p></section>
- <section class="case"><h3>El caso</h3><p>${esc(u.case)}</p></section>
- <section><h3>Orientación para la lectura</h3><ol>${u.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
- <h3>La pregunta del caso</h3><p>${esc(u.question)}</p><div class="case-reading">${u.options.map((s,i)=>`<article><h4>${esc(s)}</h4><p>${esc(u.feedback[i])}</p></article>`).join('')}</div>
- <details><summary>Leer el ejemplo explicado</summary><p>${esc(u.worked)}</p></details>
- <h3>Una pregunta para ampliar la lectura</h3><p>${esc(u.transfer)}</p></section>
- <section><h3>Video de apoyo</h3><h4>${esc(v.title)}</h4><p>${esc(v.origin)} · ${esc(v.language)}</p><p>${esc(u.focus)}</p><p>${esc(v.note)}</p>${yt?`<button id="play-video" data-youtube="${yt[1]}">Reproducir el video</button><div id="video-frame"></div>`:''}<p>${link(v.url,yt?'Abrir el video en YouTube':'Abrir la página con videos')}</p><p class="aside">El recurso se abre por elección del participante. El proveedor puede usar cookies o registrar la visita. Los subtítulos disponibles dependen del video. Puede continuar con la explicación escrita de esta página.</p></section>
- <section><h3>Lecturas recomendadas</h3><p>Reserve unos diez minutos para explorar el apartado indicado. La lectura completa puede hacerse después del taller.</p>${u.reads.map(k=>{const r=contenido.readings[k];return `<article class="reading"><h4>${link(r.url,r.title)}</h4><p>${esc(r.hint)}</p></article>`}).join('')}<p class="aside">Los artículos incluyen DOI para consulta en WoS. Su registro individual no ha sido verificado aquí. El texto disponible depende del editor y del acceso institucional. No necesita enviar estas lecturas a una IA.</p></section>`;
-}
-export function resourcesHTML(){
- return `<section id="herramientas"><h2>Herramientas para practicar con acceso gratuito</h2><p>Elija una herramienta y pruebe la consulta propuesta. Cada botón abre la aplicación en otra pestaña. Cuando se solicite una cuenta, elija el acceso gratuito. No necesita contratar una suscripción para estas prácticas.</p><p>Las consultas usan preguntas o datos bibliográficos. No requieren enviar artículos ni documentos de empresas. Puede continuar leyendo el taller sin crear cuentas externas. Las políticas de cada proveedor se aplican al abrir sus servicios.</p><div class="tool-grid">${contenido.tools.map(t=>`<article class="tool-card"><h3>${esc(t.name)}</h3><p>${esc(t.use)}</p><p><strong>Consulta para practicar:</strong> ${esc(t.example)}</p><p>${esc(t.limit)}</p><p><a class="button" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">Abrir ${esc(t.name)} gratis</a></p><p><a href="${esc(t.source)}" target="_blank" rel="noopener noreferrer">Guía de uso de ${esc(t.name)}</a></p></article>`).join('')}</div><p class="aside">Accesos gratuitos revisados el 3 de diciembre de 2026. Las funciones y cuotas pueden cambiar. Si alcanza un límite, puede continuar con otra herramienta. Las herramientas de mapas emplean relaciones bibliográficas; no todas generan respuestas mediante un modelo de lenguaje.</p></section>`;
-}
-export function headerHTML(user=null){return `<header><img src="media/logo-univalle.jpg" alt="Universidad del Valle" width="424" height="51"><nav aria-label="Navegación"><a href="index.html">Inicio</a><a href="taller-1.html">Taller 1</a><a href="taller-2.html">Taller 2</a><a href="#herramientas">Herramientas</a>${user?.role==='admin'?'<a href="administracion.html">Administración</a>':''}</nav>${user?`<div class="account-bar"><span>${esc(user.name)} <small>Usuario: ${esc(user.username)}</small></span><a href="acceso.html?password=1&amp;next=%2Faula%2Findex.html">Mi contraseña</a><button id="logout" class="button-secondary" type="button">Cerrar sesión</button></div>`:''}</header>`;}
-export function footerHTML(){return `<footer><p>Material de formación para investigadores de la Universidad del Valle. No implica aval institucional. <a href="https://www.univalle.edu.co/la-universidad/nuestros-simbolos/manual-de-identidad-visual-corporativa" target="_blank" rel="noopener noreferrer">Manual de identidad</a>.</p><p>La cuenta permite el acceso y registra los apartados abiertos y aquellos cuyo final se ha mostrado en pantalla. Este registro no incluye respuestas, fechas ni tiempos de consulta. El recorrido en pantalla no acredita comprensión. El alojamiento puede conservar registros de acceso; los recursos externos aplican sus políticas.</p></footer>`;}
-export function navigationHTML(id){return contenido.courses[id].units.map((u,i)=>`<a href="#unidad-${i+1}" data-unit="${i}">${i+1}. ${esc(u.title)}<small>${u.minutes} minutos previstos</small></a>`).join('');}
+import {unitHTML,resourcesHTML,bibliographyHTML,headerHTML,footerHTML,navigationHTML,esc} from './aula-vista.js';
+import {assistantHTML} from './aula-ejemplo.js';
+export {unitHTML,resourcesHTML,bibliographyHTML,headerHTML,footerHTML,navigationHTML,esc};
 
 export function receivedUnits(id,reading){
  const course=contenido.courses[id];if(!course||!Array.isArray(reading))return new Set();
@@ -50,6 +30,9 @@ async function request(path,{method='GET',body}={}){
  return data;
 }
 function accessURL(){return '/aula/acceso.html?next='+encodeURIComponent(location.pathname+location.search+location.hash);}
+function scrollToResource(){
+ if(/^#[A-Za-z][\w-]*$/.test(location.hash)&&!location.hash.startsWith('#unidad-'))document.querySelector(location.hash)?.scrollIntoView({block:'start'});
+}
 async function boot(){
  const main=document.querySelector('main'),id=document.body.dataset.course;
  let user;
@@ -59,12 +42,12 @@ async function boot(){
  document.body.insertAdjacentHTML('beforeend',footerHTML());
  document.querySelector('#logout').onclick=async()=>{try{await request('/logout',{method:'POST',body:{}});location.replace('/aula/acceso.html');}catch(error){const note=document.createElement('p');note.setAttribute('role','alert');note.textContent=error.message;document.querySelector('.account-bar').append(note);}};
  if(!id){
-  main.innerHTML=`<p class="eyebrow">Administración de empresas</p><h1>Talleres de IA para la investigación</h1><p class="lead">Un recorrido de lectura con casos y comentarios. Puede entrar a cualquier apartado y volver cuando lo desee. Cada apartado queda en lectura al abrirlo y se marca como finalizado cuando llega a su final en pantalla. El registro es automático; no necesita diligenciar formularios ni pulsar Guardar.</p><div class="tool-grid">${Object.entries(contenido.courses).map(([k,c])=>`<article class="tool-card"><p>Taller ${k} · 4 horas previstas</p><h2>${esc(c.title)}</h2><p>${esc(c.intro)}</p><a class="button" href="taller-${k}.html">Leer el taller ${k}</a></article>`).join('')}</div><section><h2>Cómo recorrer las lecturas</h2><p>Elija un apartado en el menú y cambie de lectura cuando lo necesite. Cada programa propone cuatro horas de consulta, incluida una pausa. Los tiempos son una orientación que puede ajustar a su ritmo.</p><p>Los casos incluyen comentarios y ejemplos para acompañar la lectura. La administración puede consultar qué apartados están en lectura y cuáles han llegado a su final en pantalla. No se evalúan respuestas ni se mide el tiempo de consulta.</p><p>Las lecturas se consultan en las páginas de sus editores. Los casos han sido creados para aprender; no representan resultados de las publicaciones recomendadas.</p></section>${resourcesHTML()}`;
-  return;
+  main.innerHTML=`<p class="eyebrow">Facultad de Ciencias de la Administración</p><h1>Talleres de IA para la investigación</h1><p class="lead">Los talleres abordan el uso de la inteligencia artificial en la investigación mediante casos de decisiones empresariales. Cada actividad ofrece preguntas de análisis y comentarios que invitan a examinar las respuestas a la luz de la evidencia.</p><div class="tool-grid">${Object.entries(contenido.courses).map(([k,c])=>`<article class="tool-card"><p>Taller ${k} · 4 horas previstas</p><h2>${esc(c.title)}</h2><p>${esc(c.intro)}</p><a class="button" href="taller-${k}.html">Leer el taller ${k}</a></article>`).join('')}</div><section><h2>Cómo recorrer las actividades</h2><p>Elija un apartado en el menú. Cada programa contempla cuatro horas, incluida una pausa. La distribución indica el trabajo previsto para cada actividad y la consulta de su lectura principal.</p><p>Las alternativas de los casos permiten comparar decisiones y examinar sus consecuencias. Las demostraciones ofrecen una referencia para el análisis. Puede volver a cualquier apartado cuando lo necesite.</p><p>En el taller 2, el ejemplo de Contraste acompaña la creación de un asistente. Las rutas de ChatGPT y Acrobat permiten realizar el mismo ejercicio con los datos de simulación incluidos.</p><p><a href="taller-2.html#ejemplo-asistente">Consultar el ejemplo completo del asistente</a></p></section>${resourcesHTML()}${bibliographyHTML()}`;
+  scrollToResource();return;
  }
  const course=contenido.courses[id],opened=new Set(),pending=new Set(),completionPending=new Set(),openingErrors=new Set(),completionErrors=new Set();let pos=0,confirmedReading=[],initialReadingFailed=false,generation=0,endMarker=null,endObserver=null;
  try{const result=await request('/reading');if(!Array.isArray(result.reading))throw new Error('Respuesta inválida.');confirmedReading=mergeConfirmedReading([],result.reading);for(const unit of receivedUnits(id,confirmedReading))opened.add(unit);}catch{initialReadingFailed=true;}
- main.innerHTML=`<div class="intro"><p class="eyebrow">Taller ${id} · Administración de empresas · 4 horas previstas</p><h1>${esc(course.title)}</h1><p class="lead">${esc(course.intro)}</p><p>${esc(course.outcome)}</p><details><summary>Cómo recorrer las lecturas</summary><p>Elija cualquier apartado en el menú. Cada caso incluye respuestas comentadas y un ejemplo que puede desplegar. Puede cambiar de lectura cuando lo desee, sin completar tareas.</p><p>La administración puede consultar la apertura de cada apartado y si ha llegado a su final en pantalla. Abrir un apartado no lo marca como finalizado. Este registro no evalúa comprensión. Los minutos indicados son una orientación para la consulta; no se mide el tiempo de lectura.</p></details><p class="reading-notice">Cada apartado queda en lectura al abrirlo y se marca como finalizado cuando llega a su final en pantalla. El registro es automático; no necesita diligenciar formularios ni pulsar Guardar.</p><a class="button" href="#unidad-1">Ir a la primera lectura</a></div><p id="reading-status" class="reading-status" role="status" aria-live="polite" hidden></p><div class="layout"><aside><h2>Recorrido</h2><nav id="units" aria-label="Lecturas">${navigationHTML(id)}</nav></aside><div><article id="unit"></article><nav class="next-prev" aria-label="Cambiar de lectura"><button id="previous" type="button">Anterior</button><button id="next" type="button">Continuar</button></nav></div></div>${resourcesHTML()}`;
+ main.innerHTML=`<div class="intro"><p class="eyebrow">Taller ${id} · Facultad de Ciencias de la Administración · 4 horas previstas</p><h1>${esc(course.title)}</h1><p class="lead">${esc(course.intro)}</p><p>${esc(course.outcome)}</p><details><summary>Cómo recorrer las actividades</summary><p>Elija cualquier apartado en el menú. Cada caso incluye preguntas de análisis y una demostración. La distribución del trabajo contempla la consulta de una lectura principal. Los recursos de ampliación permiten continuar el estudio después del taller.</p><p>Puede cambiar de apartado cuando lo necesite y volver a las lecturas anteriores. Las prácticas utilizan la información incluida en el taller.</p></details><a class="button" href="#unidad-1">Ir a la primera lectura</a>${String(id)==='2'?'<p><a href="#ejemplo-asistente">Consultar el ejemplo completo del asistente</a></p>':''}</div><p id="reading-status" class="reading-status" role="status" aria-live="polite" hidden></p><div class="layout"><aside><h2>Recorrido</h2><nav id="units" aria-label="Lecturas">${navigationHTML(id)}</nav></aside><div><article id="unit"></article><nav class="next-prev" aria-label="Cambiar de lectura"><button id="previous" type="button">Anterior</button><button id="next" type="button">Continuar</button></nav></div></div>${String(id)==='2'?assistantHTML():''}${resourcesHTML()}${bibliographyHTML()}`;
  const statusMessage=()=>{
   const unit=pos+1,note=document.querySelector('#reading-status');
   note.textContent=completionErrors.has(unit)?'No fue posible registrar el final de este apartado. Se volverá a intentar cuando llegue de nuevo a su final en pantalla.':openingErrors.has(unit)?'No fue posible registrar la apertura de este apartado. Se volverá a intentar cuando lo abra de nuevo.':initialReadingFailed?'No fue posible consultar el recorrido guardado. La confirmación se actualizará al registrar un apartado.':'';
@@ -77,14 +60,14 @@ async function boot(){
  };
  const recordOpening=async()=>{
   const unit=pos+1;
-  if(document.visibilityState!=='visible'||location.hash==='#herramientas'||course.units[pos].pause||opened.has(unit)||pending.has(unit))return;
+  if(document.visibilityState!=='visible'||(location.hash&&!location.hash.startsWith('#unidad-'))||course.units[pos].pause||opened.has(unit)||pending.has(unit))return;
   pending.add(unit);
   try{acceptConfirmation(await request('/reading',{method:'POST',body:{course:Number(id),unit}}));openingErrors.delete(unit);}
   catch{openingErrors.add(unit);}
   finally{pending.delete(unit);if(pos+1===unit)statusMessage();}
  };
  const endIsVisible=marker=>{
-  if(!marker||!marker.isConnected||!document.querySelector('#unit').contains(marker)||document.visibilityState!=='visible'||location.hash==='#herramientas')return false;
+  if(!marker||!marker.isConnected||!document.querySelector('#unit').contains(marker)||document.visibilityState!=='visible'||(location.hash&&!location.hash.startsWith('#unidad-')))return false;
   const rect=marker.getBoundingClientRect(),height=window.innerHeight||document.documentElement.clientHeight,width=window.innerWidth||document.documentElement.clientWidth;
   return rect.height>0&&rect.width>0&&rect.bottom>0&&rect.top<height&&rect.right>0&&rect.left<width;
  };
@@ -121,6 +104,7 @@ async function boot(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){void recordOpening();checkCurrentEnd();}});
  if(typeof IntersectionObserver!=='function'){window.addEventListener('scroll',checkCurrentEnd,{passive:true});window.addEventListener('resize',checkCurrentEnd);}
  show(location.hash.startsWith('#unidad-'));
+ scrollToResource();
  if(initialReadingFailed)statusMessage();
 }
 if(typeof document!=='undefined')void boot();

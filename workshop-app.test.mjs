@@ -26,7 +26,7 @@ class MemoryStore{
 }
 async function fixture(){
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'aula-app-test-'));
- const names=['acceso.html','acceso.js','acceso.css','index.html','taller-1.html','taller-2.html','aula.js','aula.css','aula-contenido.js','administracion.html','administracion.js'];
+ const names=['acceso.html','acceso.js','acceso.css','index.html','taller-1.html','taller-2.html','aula.js','aula.css','aula-contenido.js','aula-vista.js','aula-ejemplo.js','aula-ejemplo-datos.js','administracion.html','administracion.js'];
  for(const name of names)await fs.writeFile(path.join(root,name),'WORKSHOP FILE '+name);
  await fs.mkdir(path.join(root,'media'));await fs.writeFile(path.join(root,'media','logo-univalle.jpg'),'LOGO');
  await fs.writeFile(path.join(root,'hidden.json'),'NEVER SERVE');
@@ -53,10 +53,10 @@ test('Acceso privado, funciones separadas y cambio de contraseña temporal',asyn
  const f=await fixture();try{
   assert.deepEqual((await f.request('/aula/api/session')).data,{user:null});
   assert.equal((await f.request('/aula/acceso.html')).status,200);assert.equal((await f.request('/aula/media/logo-univalle.jpg')).status,200);
-  for(const asset of ['index.html','taller-1.html','taller-2.html','aula.js','aula-contenido.js']){const r=await f.request('/aula/'+asset);assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/aula/acceso.html?next='+encodeURIComponent('/aula/'+asset));assert.ok(!String(r.data).includes('WORKSHOP FILE'))}
+  for(const asset of ['index.html','taller-1.html','taller-2.html','aula.js','aula-contenido.js','aula-vista.js','aula-ejemplo.js','aula-ejemplo-datos.js']){const r=await f.request('/aula/'+asset);assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/aula/acceso.html?next='+encodeURIComponent('/aula/'+asset));assert.ok(!String(r.data).includes('WORKSHOP FILE'))}
   assert.equal((await f.request('/aula/api/progress')).status,401);assert.equal((await f.request('/aula/api/admin/students')).status,401);
   const member=await f.login();assert.equal(member.status,200);assert.match(member.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/);assert.ok(!JSON.stringify(member.data).includes('hash'));assert.ok(!JSON.stringify(member.data).includes('salt'));
-  assert.equal((await f.request('/aula/taller-2.html',{cookie:member.cookie})).status,200);
+  for(const asset of ['taller-2.html','aula-vista.js','aula-ejemplo.js','aula-ejemplo-datos.js'])assert.equal((await f.request('/aula/'+asset,{cookie:member.cookie})).status,200);
   assert.equal((await f.request('/aula/administracion.html',{cookie:member.cookie})).status,403);assert.equal((await f.request('/aula/administracion.js',{cookie:member.cookie})).status,403);
   assert.equal((await f.request('/aula/api/admin/students',{cookie:member.cookie})).status,403);
   const temp=await f.login('temporal');assert.equal(temp.data.user.mustChangePassword,true);
