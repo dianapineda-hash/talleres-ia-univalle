@@ -9,7 +9,7 @@ test('la ficha muestra identidad y estado sin exponer contraseñas',()=>{
   const html=accountHTML(student);
   assert.ok(html.includes('&lt;img'));assert.ok(!html.includes('<img src=x'));
   assert.ok(html.includes('a&amp;b'));assert.ok(html.includes('Correo: &lt;img src=x&gt;@example.org'));
-  assert.ok(html.includes('Cuenta: activa.'));assert.ok(html.includes('Cambio de contraseña pendiente: Sí.'));
+  assert.ok(html.includes('Cuenta: activa.'));assert.ok(!html.includes('Cambio de contraseña pendiente'));
   assert.ok(html.includes('id="reset-password"'));assert.ok(html.includes('id="toggle-active"'));
   assert.ok(!html.includes(student.password));
 });

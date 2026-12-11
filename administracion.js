@@ -48,7 +48,7 @@ function receptionHTML(student) {
 }
 
 export function accountHTML(student) {
-  return `<div class="print-only"><img src="media/logo-univalle.jpg" alt="Universidad del Valle" width="424" height="51"><p>IA Hub · Talleres para investigadores</p></div><div class="report-identity"><h2>${esc(student.name)}</h2><p>Usuario: <strong>${esc(student.username)}</strong></p><p>Correo: ${esc(student.email || 'No registrado')}</p><p class="no-print">Cuenta: ${student.active ? 'activa' : 'desactivada'}.</p><p class="no-print">Cambio de contraseña pendiente: ${student.mustChangePassword ? 'Sí' : 'No'}.</p></div><div class="admin-actions no-print"><button type="button" id="print-reception">Imprimir o guardar PDF</button><button type="button" id="export-reception" class="secondary">Descargar CSV</button><button type="button" id="reset-password" class="secondary">Restablecer contraseña</button><button type="button" id="toggle-active" class="secondary">${student.active ? 'Desactivar' : 'Activar'} cuenta</button></div><p class="aside no-print">Para guardar la constancia en PDF, elija esa opción en la ventana de impresión.</p>${receptionHTML(student)}`;
+  return `<div class="print-only"><img src="media/logo-univalle.jpg" alt="Universidad del Valle" width="424" height="51"><p>IA Hub · Talleres para investigadores</p></div><div class="report-identity"><h2>${esc(student.name)}</h2><p>Usuario: <strong>${esc(student.username)}</strong></p><p>Correo: ${esc(student.email || 'No registrado')}</p><p class="no-print">Cuenta: ${student.active ? 'activa' : 'desactivada'}.</p></div><div class="admin-actions no-print"><button type="button" id="print-reception">Imprimir o guardar PDF</button><button type="button" id="export-reception" class="secondary">Descargar CSV</button><button type="button" id="reset-password" class="secondary">Restablecer contraseña</button><button type="button" id="toggle-active" class="secondary">${student.active ? 'Desactivar' : 'Activar'} cuenta</button></div><p class="aside no-print">Para guardar la constancia en PDF, elija esa opción en la ventana de impresión.</p>${receptionHTML(student)}`;
 }
 
 async function startAdmin() {
@@ -143,7 +143,7 @@ async function startAdmin() {
     const {user}=await apiRequest('/session');
     if(!user || user.mustChangePassword){login();return;}
     if(user.role!=='admin'){message('Esta sección requiere una cuenta de administración.',true);return;}
-    document.querySelector('#admin-user').textContent='Cuenta: '+user.name;
+    document.querySelector('#admin-user').textContent='Cuenta: Administración de talleres';
     content.hidden=false;await refresh();message('');
   }catch(error){showError(error)}
 }
