@@ -41,7 +41,7 @@ export function receiptCSV(student) {
 }
 
 function receptionHTML(student) {
-  return `<h2>Constancia de recorrido de contenidos</h2><p>La constancia presenta el estado de los contenidos. «Verificado» indica que existe un registro de finalización confirmado.</p>${Object.keys(contenido.courses).map(courseId => {
+  return `<h2>Constancia de recorrido de contenidos</h2><p>La constancia presenta el estado de los contenidos. "Verificado" indica que existe un registro de finalización confirmado.</p>${Object.keys(contenido.courses).map(courseId => {
     const summary = readingSummary(student,courseId);
     return `<section class="report-course"><p class="eyebrow">Taller ${esc(courseId)}</p><h2>${esc(summary.title)}</h2><p><strong>${esc(summary.status)}</strong></p><p>${summary.count} de ${summary.total} apartados finalizados.</p><div class="table-wrap"><table><caption>Estado de los contenidos</caption><thead><tr><th scope="col">Apartado</th><th scope="col">Contenido</th><th scope="col">Estado</th><th scope="col">Confirmación</th></tr></thead><tbody>${summary.items.map(item => `<tr><th scope="row">${item.unit}</th><td>${esc(item.title)}</td><td>${esc(item.status)}</td><td>${esc(item.confirmation)}</td></tr>`).join('')}</tbody></table></div></section>`;
   }).join('')}`;

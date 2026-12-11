@@ -59,7 +59,7 @@ test('la constancia contiene ambos talleres y no incorpora fechas o contraseñas
   assert.equal((html.match(/class="report-course"/g)||[]).length,2);
   assert.ok(html.includes('Constancia de recorrido de contenidos'));
   assert.ok(html.includes('1 de 6 apartados finalizados.'));
-  assert.ok(html.includes('«Verificado» indica que existe un registro de finalización confirmado.'));
+  assert.ok(html.includes('"Verificado" indica que existe un registro de finalización confirmado.'));
   assert.equal(csv.split('\r\n').length,13);
   assert.ok(csv.includes('"persona@example.org"'));
   assert.ok(csv.includes('"Finalizado"'));assert.ok(csv.includes('"En lectura"'));assert.ok(csv.includes('"Pendiente"'));
