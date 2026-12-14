@@ -7,7 +7,9 @@ import {passwordRecord, passwordMatches} from './workshop-crypto.mjs';
 const SESSION_MS=8*60*60*1000;
 const COOKIE='aula_session';
 const publicFiles=new Set(['acceso.html','acceso.js','acceso.css','aula.css','media/logo-univalle.jpg']);
-const defaultPrivateFiles=['index.html','taller-1.html','taller-2.html','aula.js','aula.css','aula-contenido.js','aula-vista.js','aula-ejemplo.js','aula-ejemplo-datos.js','administracion.html','administracion.js'];
+const lessonFiles=['index.html','taller-1.html','taller-2.html','aula.js','aula.css','aula-contenido.js','aula-vista.js','aula-ejemplo.js','aula-ejemplo-datos.js'];
+const openWorkshopFiles=new Set([...lessonFiles,'media/logo-univalle.jpg']);
+const defaultPrivateFiles=[...lessonFiles,'administracion.html','administracion.js'];
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg'};
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
 const problem=(status,message,code)=>Object.assign(new Error(message),{status,code});
@@ -86,6 +88,9 @@ export function createWorkshopApp({store,root,courses,production=false,origin,cl
    if(!active||active.user.mustChangePassword){redirect(res,'/aula/acceso.html?next='+encodeURIComponent('/aula/'+file));return}
    if(file.startsWith('administracion')&&active.user.role!=='admin')throw problem(403,'Esta función corresponde a la administración.');
   }
+  return sendFile(req,res,file);
+ }
+ async function sendFile(req,res,file){
   let resolved;try{resolved=await fs.realpath(path.join(privateRoot,file));const realRoot=await fs.realpath(privateRoot);if(!resolved.startsWith(realRoot+path.sep))throw problem(404,'Recurso no encontrado.');}catch(error){if(error.status)throw error;throw problem(404,'Recurso no encontrado.')}
   let content;try{content=await fs.readFile(resolved)}catch{throw problem(404,'Recurso no encontrado.')}
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Content-Length':content.length,'Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:content);
@@ -98,6 +103,14 @@ export function createWorkshopApp({store,root,courses,production=false,origin,cl
   try{
    if(/[\\\0%]/.test(pathname)||pathname.split('/').some(part=>part==='.'||part==='..'))throw problem(400,'Ruta inválida.');
    const route=pathname.slice('/aula'.length)||'/';
+   // Public reading never consults the session, even when the visitor has a cookie.
+   if(route==='/abierto'||route.startsWith('/abierto/')){
+    const file=route.slice('/abierto/'.length)||'index.html';
+    if(!openWorkshopFiles.has(file))throw problem(404,'Recurso no encontrado.');
+    if(!['GET','HEAD'].includes(req.method))throw problem(405,'Método no permitido.');
+    if(route==='/abierto'){redirect(res,'/aula/abierto/');return true}
+    await sendFile(req,res,file);return true;
+   }
    // Access assets do not depend on database availability.
    if(['GET','HEAD'].includes(req.method)&&publicFiles.has(route.slice(1))){await serve(req,res,route.slice(1),null);return true}
    const active=await session(req);

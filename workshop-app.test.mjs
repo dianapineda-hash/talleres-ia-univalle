@@ -254,3 +254,53 @@ test('Origen, rutas, límites de entrada y caducidad de sesión',async()=>{
   for(let i=0;i<10;i++)assert.equal((await f.login('profesor','Incorrecta12345')).status,401);assert.equal((await f.login('profesor','Incorrecta12345')).status,429);
  }finally{await f.close()}
 });
+
+test('La consulta abierta sirve los dos talleres y sus recursos sin iniciar sesión ni consultar cuentas',async()=>{
+ const f=await fixture();try{
+  const assets=['index.html','taller-1.html','taller-2.html','aula.js','aula-vista.js','aula-contenido.js','aula-ejemplo.js','aula-ejemplo-datos.js','aula.css','media/logo-univalle.jpg'];
+  const {cookie}=await f.login();
+  f.store.failRead=true;f.store.failReadingRead=true;f.store.failReadingWrite=true;
+  for(const name of assets){
+   const url='/aula/abierto/'+name;
+   const view=await f.request(url);
+   assert.equal(view.status,200,url);
+   assert.equal(view.data,name==='media/logo-univalle.jpg'?'LOGO':'WORKSHOP FILE '+name,url);
+   assert.equal(view.headers.has('set-cookie'),false,url);
+   const head=await f.request(url,{method:'HEAD'});
+   assert.equal(head.status,200,url);
+   assert.equal(head.data,'',url);
+   assert.equal(head.headers.get('content-type'),view.headers.get('content-type'),url);
+   const signedIn=await f.request(url,{cookie});
+   assert.equal(signedIn.status,200,url);
+   assert.equal(signedIn.data,view.data,url);
+   assert.equal(signedIn.headers.has('set-cookie'),false,url);
+  }
+  assert.deepEqual(f.store.readingCalls,{read:0,write:0});
+  assert.equal(f.store.readings.size,0);
+ }finally{await f.close()}
+});
+
+test('La consulta abierta excluye el acceso privado, los informes y las operaciones sobre el recorrido',async()=>{
+ const f=await fixture();try{
+  const admin=await f.login('administradora');
+  const member=await f.login();
+  await f.store.markCompletedReading('student-1',1,3);
+  const original=copy(f.store.readings),calls=copy(f.store.readingCalls);
+  for(const cookie of [undefined,member.cookie,admin.cookie]){
+   for(const file of ['administracion.html','administracion.js','acceso.html','acceso.js','acceso.css','hidden.json','api/session','api/admin/students','api/reading','api/reading/complete']){
+    const url='/aula/abierto/'+file;
+    const response=await f.request(url,{cookie});
+    assert.equal(response.status,404,url);
+    assert.equal(response.headers.has('location'),false,url);
+   }
+   const attempt=await f.request('/aula/abierto/api/reading/complete',{method:'POST',cookie,body:{course:2,unit:5}});
+   assert.equal(attempt.status,404);
+  }
+  assert.deepEqual(f.store.readings,original);
+  assert.deepEqual(f.store.readingCalls,calls);
+  assert.equal((await f.request('/aula/taller-1.html')).status,303);
+  assert.equal((await f.request('/aula/taller-1.html',{cookie:member.cookie})).status,200);
+  assert.equal((await f.request('/aula/administracion.html',{cookie:member.cookie})).status,403);
+  assert.equal((await f.request('/aula/administracion.html',{cookie:admin.cookie})).status,200);
+ }finally{await f.close()}
+});
