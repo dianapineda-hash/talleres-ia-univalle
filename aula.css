@@ -108,3 +108,128 @@ footer { border-top: 1px solid var(--border-color); background: #fff; padding: 2
   h1, h2, h3, h4 { break-after: avoid; }
   p, li { orphans: 3; widows: 3; }
 }
+
+/* El aula comparte la jerarquía del libro. Las pantallas de acceso y los informes conservan sus estilos. */
+body:not([data-page]) {
+  --prose: 1rem;
+  --chapter: 1.82rem;
+  --subhead: 1.182rem;
+  --label: .91rem;
+  --link-color: #ab0c18;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.55;
+  background: #fff;
+}
+body:not([data-page]) h1 { font-size: clamp(1.95rem, 4vw, 2.36rem); color: #333; text-wrap: balance; }
+body:not([data-page]) h2 { font-size: var(--chapter); line-height: 1.22; text-wrap: balance; }
+body:not([data-page]) h3 { font-size: var(--subhead); color: var(--institutional-red); line-height: 1.35; }
+body:not([data-page]) h4 { font-size: var(--prose); color: #333; }
+body:not([data-page]) :is(p, li, td, th, figcaption, summary) { font-size: var(--prose); }
+body:not([data-page]) :is(p, ol > li, td, .case-reading h4) {
+  text-align: justify;
+  text-align-last: start;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+body:not([data-page]) .eyebrow {
+  color: var(--institutional-red);
+  font-size: var(--label);
+  font-weight: 700;
+  text-align: start;
+}
+body:not([data-page]) header img { width: min(100%, 352px); height: auto; }
+body:not([data-page]) footer { line-height: 1.55; }
+body:not([data-page]) main { padding-block-start: 1.65rem; }
+body:not([data-page]) .intro { max-width: 80ch; }
+body:not([data-page]) .intro details { margin-block: 1rem; }
+body:not([data-page]) .intro .button + p { margin-top: 1rem; }
+body:not([data-page]) .tool-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); }
+body:not([data-page]) .tool-card h2 { margin-top: .35em; font-size: 1.5rem; }
+body[data-course] .layout { grid-template-columns: minmax(265px, 26%) minmax(0, 1fr); gap: 1.45rem; }
+body[data-course] aside { max-height: calc(100vh - 40px); overflow-y: auto; }
+body[data-course] aside h2 { font-size: var(--subhead); }
+#units a { padding: .55rem .7rem; border-left: 3px solid transparent; }
+#units a[aria-current] { border-left-color: var(--institutional-red); }
+#units small { color: #555; }
+#unit { border: 0; border-top: 2px solid var(--institutional-red); padding: 1.25rem 1rem; }
+#unit h2 { margin-block: .3em .6em; }
+#unit section { margin-top: 1.45rem; }
+#unit .case, .assistant-box { background-color: #f5f5f5; }
+.case > :first-child, #unit section > h3:first-child, .case-reading article > h4:first-child { margin-top: .6rem; }
+#unit .case > :first-child, .assistant-box > :first-child { margin-top: 0; }
+#unit .case h3 { font-size: var(--prose); color: #333; }
+.case-reading article { border: none; background: none; padding: 0; margin-block: 1rem; }
+.case-reading article p { margin-bottom: .8rem; }
+body:not([data-page]) :is(.assistant-section, #ejemplo-asistente, #lecturas, #biblioteca, #herramientas, #lecturas article) { scroll-margin-top: 1.3rem; }
+.assistant-example, #biblioteca, #lecturas { max-width: 90ch; margin-inline: auto; }
+.assistant-index { border-left: 3px solid var(--institutional-red); padding-inline: 1.1rem; background: #f5f5f5; }
+.assistant-index ul { list-style: none; padding: 0; }
+.assistant-section { border-top: 1px solid var(--border-color); margin-top: 2rem; padding-top: 1.1rem; }
+body[data-course] .assistant-section > h3, body:not([data-page]) #lecturas article > h3 {
+  font-size: var(--chapter);
+  color: #333;
+  line-height: 1.3;
+  margin-top: 0;
+}
+body[data-course] .assistant-section > h4, body:not([data-page]) #lecturas h4 {
+  color: var(--institutional-red);
+  font-size: var(--subhead);
+}
+.assistant-field { margin-bottom: .5rem; }
+body:not([data-page]) .book-table { border-top: 2px solid var(--institutional-red); line-height: 1.5; }
+body:not([data-page]) .book-table :is(td,th) { border: 0; border-bottom: 1px solid #ccc; padding: .65rem .72rem; }
+body:not([data-page]) .book-table th { background: #f5f5f5; vertical-align: middle; }
+#asistente-evaluacion th:first-child, #asistente-entrega th:first-child { width: 28%; }
+#asistente-matriz th:first-child { width: 25%; }
+#asistente-matriz th:nth-child(2) { width: 30%; }
+#asistente-pruebas .book-table { table-layout: fixed; }
+#unit .work-plan { min-width: 0; }
+#unit .work-plan :is(td,th):first-child { width: 6.5rem; text-align: center; text-align-last: center; }
+.comparison { padding: .8rem 0; margin: 1.35rem 0; break-inside: avoid; }
+.comparison figcaption { margin-bottom: .75rem; font-weight: 700; }
+.comparison ul { list-style: none; padding: 0; margin: 0; }
+.comparison li { display: grid; align-items: center; grid-template-columns: 11rem minmax(0, 1fr) 3.8rem; gap: .6rem; margin: .45rem 0; padding: 0; }
+.comparison svg { width: 100%; height: .88rem; display: block; }
+.comparison strong { text-align: end; font-variant-numeric: tabular-nums; }
+@media screen and (max-width: 950px) {
+  body[data-course] .layout { grid-template-columns: 1fr; }
+  body[data-course] aside { max-height: none; overflow: visible; }
+
+}
+@media screen and (max-width: 640px) {
+  body:not([data-page]) { --chapter: 1.55rem; --subhead: 1.15rem; }
+  body:not([data-page]) h1 { font-size: 1.85rem; }
+  #unit { padding-inline: 0; }
+  #unit .work-plan :is(td,th):first-child { width: 5rem; }
+  #unit .work-plan :is(td,th) { padding-inline: .35rem; }
+  #unit details { padding-inline: .6rem; }
+  .comparison li { grid-template-columns: 1fr 3.6rem; gap: .2rem .5rem; margin-block: .65rem; }
+  .comparison span { grid-column: 1; }
+  .comparison strong { grid-column: 2; grid-row: 1; }
+  .comparison svg { grid-column: 1 / -1; }
+}
+@media print {
+  body:not([data-page]) h1 { font-size: 26pt; }
+  body:not([data-page]) h2, body[data-course] .assistant-section > h3, body:not([data-page]) #lecturas article > h3 { font-size: 20pt; }
+  .book-table tr { break-inside: avoid; }
+  .book-table thead { display: table-header-group; }
+  .comparison { print-color-adjust: exact; }
+}
+
+.column-label { display: none; }
+@media screen and (max-width: 780px) {
+  .assistant-section .table-wrap { overflow: visible; }
+  .assistant-section .book-table,
+  .assistant-section .book-table :is(tbody, tr, td) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .assistant-section .book-table thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .assistant-section .book-table tr { border-bottom: 1px solid var(--institutional-red); padding: .2rem 0; }
+  body[data-course] .assistant-section .book-table td { border: 0; padding: .5rem .25rem; }
+  .assistant-section .column-label { display: block; font-weight: 700; margin-bottom: .12rem; text-align: start; }
+  .assistant-section td:first-child .column-label { color: var(--institutional-red); }
+}
