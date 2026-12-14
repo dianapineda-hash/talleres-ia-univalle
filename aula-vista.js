@@ -43,12 +43,16 @@ export function bibliographyHTML(){
  <section id="lecturas"><h2>Fichas de las lecturas</h2>${Object.entries(contenido.readings).map(([key,r])=>`<article class="reference-card" id="fuente-${esc(key)}"><h3>${title(r.title)}</h3>${paragraphs(r.citation)}<h4>Dónde consultar</h4>${paragraphs(r.locator)}<h4>Síntesis para el taller</h4>${paragraphs(r.takeaway)}<h4>Alcance de la lectura</h4>${paragraphs(r.scope)}<p>${link(r.url,'Texto completo de acceso abierto')}</p><p>${link('https://doi.org/'+r.doi,'Identificador persistente del documento')}</p><p>${link(r.library_url,'Acceder a '+r.platform+' desde la Biblioteca')}</p>${r.repository_url&&r.repository_url!==r.url?`<p>${link(r.repository_url,'Versión en PubMed Central')}</p>`:''}<p>${Object.entries(contenido.courses).flatMap(([cid,c])=>c.units.flatMap((u,i)=>u.reads?.includes(key)?[`<a href="taller-${cid}.html#unidad-${i+1}">Taller ${cid} · Apartado ${i+1}</a>`]:[])).join(' · ')}</p></article>`).join('')}</section>`;
 }
 
+const certificationNotice='La certificación está sujeta a los calendarios de formación de IA Hub y a la autorización previa de la Vicedecanatura de Investigaciones para cada cohorte.';
+
 function openAccessHTML(id){
  const file=['1','2'].includes(String(id))?'taller-'+id+'.html':'index.html';
  const subject=id?'Solicitud de cuenta para el taller '+id+' de IA':'Solicitud de cuenta para los talleres de IA';
  return `<div class="open-access">
   <div><strong>Acceso abierto</strong>
-   <p>En esta modalidad no se registra su avance. Si desea un certificado de participación, solicite una cuenta a <a href="mailto:ia.hub@correounivalle.edu.co?subject=${encodeURIComponent(subject)}">ia.hub@correounivalle.edu.co</a> e ingrese con ella antes de comenzar.</p>
+   <p>En esta modalidad no se registra su avance.</p>
+   <p>${certificationNotice}</p>
+   <p>Para consultar las cohortes autorizadas o solicitar una cuenta, escriba a <a href="mailto:ia.hub@correounivalle.edu.co?subject=${encodeURIComponent(subject)}">ia.hub@correounivalle.edu.co</a>.</p>
   </div>
   <a class="button" href="/aula/${file}">Ingresar con mi cuenta</a>
  </div>`;
@@ -58,8 +62,8 @@ export function headerHTML(user=null,openMode=false,id){return `<header><img src
 
 export function footerHTML(openMode=false){
  const notice=openMode
-  ?'<p>La consulta abierta no se incorpora al registro de su cuenta. Para optar al certificado, <a href="/aula/index.html">ingrese al aula con su cuenta</a> y recorra los seis apartados del taller. La administración comprobará su finalización.</p>'
+  ?'<p>Si participa en una cohorte autorizada, <a href="/aula/index.html">ingrese al aula con su cuenta</a> antes de comenzar. La administración verificará el recorrido de los seis apartados del taller.</p>'
   :`<details><summary>Sobre el registro de lectura</summary><p>La cuenta conserva los apartados abiertos y aquellos cuyo final se ha mostrado en pantalla. El registro no incluye respuestas ni tiempos de consulta. El recorrido en pantalla no acredita comprensión. El alojamiento y los recursos externos aplican sus políticas de privacidad.</p></details>`;
- return `<footer><p>Facultad de Ciencias de la Administración · Universidad del Valle</p><p>Este material se elaboró con la orientación de Diana Lorena Pineda Ospina y el apoyo de herramientas de inteligencia artificial.</p>${notice}<p>Para solicitar una cuenta o recuperar el acceso, escriba a <a href="mailto:ia.hub@correounivalle.edu.co">ia.hub@correounivalle.edu.co</a>.</p></footer>`;}
+ return `<footer><p>Facultad de Ciencias de la Administración · Universidad del Valle</p><p>Este material se elaboró con la orientación de Diana Lorena Pineda Ospina y el apoyo de herramientas de inteligencia artificial.</p><p>${certificationNotice}</p>${notice}<p>Para solicitar una cuenta o recuperar el acceso, escriba a <a href="mailto:ia.hub@correounivalle.edu.co">ia.hub@correounivalle.edu.co</a>.</p></footer>`;}
 
 export function navigationHTML(id){return contenido.courses[id].units.map((u,i)=>`<a href="#unidad-${i+1}" data-unit="${i}">${i+1}. ${esc(u.title)}<small>${u.minutes} minutos previstos</small></a>`).join('');}
