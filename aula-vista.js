@@ -43,7 +43,7 @@ export function bibliographyHTML(){
  <section id="lecturas"><h2>Fichas de las lecturas</h2>${Object.entries(contenido.readings).map(([key,r])=>`<article class="reference-card" id="fuente-${esc(key)}"><h3>${title(r.title)}</h3>${paragraphs(r.citation)}<h4>Dónde consultar</h4>${paragraphs(r.locator)}<h4>Síntesis para el taller</h4>${paragraphs(r.takeaway)}<h4>Alcance de la lectura</h4>${paragraphs(r.scope)}<p>${link(r.url,'Texto completo de acceso abierto')}</p><p>${link('https://doi.org/'+r.doi,'Identificador persistente del documento')}</p><p>${link(r.library_url,'Acceder a '+r.platform+' desde la Biblioteca')}</p>${r.repository_url&&r.repository_url!==r.url?`<p>${link(r.repository_url,'Versión en PubMed Central')}</p>`:''}<p>${Object.entries(contenido.courses).flatMap(([cid,c])=>c.units.flatMap((u,i)=>u.reads?.includes(key)?[`<a href="taller-${cid}.html#unidad-${i+1}">Taller ${cid} · Apartado ${i+1}</a>`]:[])).join(' · ')}</p></article>`).join('')}</section>`;
 }
 
-const certificationNotice='La certificación está sujeta a los calendarios de formación de IA Hub y a la autorización previa de la Vicedecanatura de Investigaciones para cada cohorte.';
+const certificationNotice='La certificación está sujeta a los calendarios de formación de IA Hub y a la autorización previa de la Decanatura y de la Vicedecanatura de Investigaciones para cada cohorte.';
 
 function openAccessHTML(id){
  const file=['1','2'].includes(String(id))?'taller-'+id+'.html':'index.html';
