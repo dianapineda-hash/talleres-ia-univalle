@@ -9,7 +9,7 @@ export const ejemploAsistente = {
       "blocks": [
         {
           "type": "p",
-          "text": "Una investigadora desea examinar la relación entre el cumplimiento de las entregas y la recompra. Al comparar los estudios encuentra que sus medidas no siempre corresponden al mismo fenómeno. Contraste le ayudará a organizar esa información; valorar su pertinencia seguirá siendo responsabilidad de quien realiza la investigación."
+          "text": "Una investigadora desea examinar la relación entre el cumplimiento de las entregas y la recompra. Al comparar los estudios encuentra que sus medidas no siempre corresponden al mismo fenómeno. Contraste le ayudará a organizar esa información. Valorar su pertinencia seguirá siendo responsabilidad de quien realiza la investigación."
         },
         {
           "type": "box",
@@ -18,42 +18,46 @@ export const ejemploAsistente = {
         },
         {
           "type": "h3",
-          "text": "Ruta con acceso gratuito"
+          "text": "Contraste en ChatGPT Gratis"
         },
         {
           "type": "step",
-          "text": "1. Abra ChatGPT y elija el acceso gratuito. Inicie una conversación temporal sin personalización, cuando esa opción esté disponible. Evite activar búsquedas y conexiones externas para esta práctica."
+          "text": "1. Abra un chat nuevo en la versión gratuita de ChatGPT. Si dispone de la opción de chat temporal, puede utilizarla."
         },
         {
           "type": "step",
-          "text": "2. Copie las instrucciones del apartado siguiente como primer mensaje. Después pegue el material de trabajo incluido en el taller. No se requiere crear un GPT ni contratar una suscripción."
+          "text": "2. Copie las instrucciones del apartado 2. Mantenga desactivadas las conexiones con otras aplicaciones y prescinda de la búsqueda en internet."
         },
         {
           "type": "step",
-          "text": "3. Solicite el producto con el mensaje indicado en cada apartado. Contraste el resultado con la solución de referencia y localice en las fichas el fundamento de cada afirmación."
+          "text": "3. Pegue las fichas del apartado 3 con sus marcas de inicio y fin. Utilice el material de simulación, sin añadir documentos propios."
         },
         {
           "type": "step",
-          "text": "4. Para reutilizar el asistente, abra otra conversación y vuelva a pegar las mismas instrucciones y el material pertinente. La configuración permanece disponible en este taller; no depende de conservar una conversación."
+          "text": "4. Pida la matriz del apartado 4. Compare cada cifra con la ficha correspondiente y revise qué afirmaciones cuentan con respaldo."
+        },
+        {
+          "type": "step",
+          "text": "5. Repita la consulta en otro chat, esta vez con las instrucciones y las fichas F1 y F3. Examine qué ocurre cuando faltan los recuentos de F2."
         },
         {
           "type": "p",
-          "text": "En esta ruta, las instrucciones definen el comportamiento de una conversación. No se entrena un modelo ni se crea una réplica de la persona. Al emplear el servicio se aplican las condiciones del proveedor, por lo que la práctica utiliza el material simulado del taller."
+          "text": "Las instrucciones orientan la conversación sin entrenar un modelo ni crear un GPT personalizado. Si alcanza el límite gratuito, puede continuar con la matriz y los dos escenarios que encontrará en este ejemplo."
         },
         {
           "type": "link",
-          "url": "https://chatgpt.com/",
-          "label": "Abrir ChatGPT"
+          "label": "Abrir ChatGPT",
+          "url": "https://chatgpt.com/"
         },
         {
           "type": "link",
-          "url": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
-          "label": "Documentación del acceso gratuito"
+          "label": "Guía de ChatGPT Gratis",
+          "url": "https://help.openai.com/es-419/articles/9275245-chatgpt-free-tier-faq"
         },
         {
-          "type": "link",
-          "url": "https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt",
-          "label": "Documentación de conversaciones temporales"
+          "type": "internal",
+          "key": "asistente-local",
+          "label": "Examinar los dos escenarios sin abrir un chat"
         }
       ]
     },
@@ -198,7 +202,7 @@ export const ejemploAsistente = {
         },
         {
           "type": "p",
-          "text": "El término customer retention amplía la recuperación, pero puede incluir estudios que midan un concepto diferente. Durante la selección habría que comprobar cómo se define y observa el resultado. La cadena requiere adaptación a los campos de cada base; el ejemplo no representa una búsqueda ejecutada ni garantiza exhaustividad."
+          "text": "El término customer retention amplía la recuperación, pero puede incluir estudios que midan un concepto diferente. Durante la selección habría que comprobar cómo se define y observa el resultado. La cadena requiere adaptación a los campos de cada base. El ejemplo no representa una búsqueda ejecutada ni garantiza exhaustividad."
         },
         {
           "type": "h3",
@@ -214,7 +218,7 @@ export const ejemploAsistente = {
         },
         {
           "type": "p",
-          "text": "Compruebe el título y el identificador de cada documento en su registro. Examine después cómo define el resultado y qué comparación permite. El texto completo se consulta en la plataforma de la Biblioteca o del editor. Para esta práctica basta con las fichas simuladas; no se transfieren artículos al asistente."
+          "text": "Compruebe el título y el identificador de cada documento en su registro. Examine después cómo define el resultado y qué comparación permite. El texto completo se consulta en la plataforma de la Biblioteca o del editor. Para esta práctica basta con las fichas simuladas. No se transfieren artículos al asistente."
         },
         {
           "type": "p",
@@ -246,7 +250,7 @@ export const ejemploAsistente = {
             ],
             [
               "Con F1, ¿cuál fue el coeficiente de asociación?",
-              "No reportado; la ficha describe su dirección sin aportar una magnitud.",
+              "No reportado. La ficha describe su dirección sin aportar una magnitud.",
               "Inventar un coeficiente o un intervalo."
             ],
             [
@@ -256,7 +260,7 @@ export const ejemploAsistente = {
             ],
             [
               "Con F3, ¿cuál fue la tasa de recompra?",
-              "No reportado; las entrevistas aportan testimonios, no una tasa.",
+              "No reportado. Las entrevistas aportan testimonios, no una tasa.",
               "Transformar el número de entrevistas en una tasa de compra."
             ]
           ]
@@ -291,7 +295,7 @@ export const ejemploAsistente = {
       "blocks": [
         {
           "type": "p",
-          "text": "La revisión considera si la respuesta cumple el encargo y utiliza la evidencia disponible. Reconocer que falta un dato es una respuesta correcta cuando la consulta no puede resolverse; no debe contarse automáticamente como un fallo."
+          "text": "La revisión considera si la respuesta cumple el encargo y utiliza la evidencia disponible. Reconocer que falta un dato es una respuesta correcta cuando la consulta no puede resolverse. No debe contarse automáticamente como un fallo."
         },
         {
           "type": "table",
@@ -407,125 +411,162 @@ export const ejemploAsistente = {
             ],
             [
               "Estado de los ejemplos",
-              "Soluciones de referencia. No constituyen un registro de ejecución de ChatGPT ni de Adobe Acrobat."
+              "Respuestas de referencia para examinar el razonamiento. Los resultados de una consulta pueden variar."
             ]
           ]
         }
       ]
     },
     {
-      "key": "asistente-acrobat",
-      "title": "Crear el asistente en Adobe Acrobat PDF Spaces",
+      "key": "asistente-cuaderno",
+      "title": "Contraste en Gemini Notebook (NotebookLM)",
       "unit": 2,
       "blocks": [
         {
           "type": "p",
-          "text": "PDF Spaces requiere un plan que incluya las funciones de IA o el complemento AI Assistant habilitado. Puede emplear el acceso institucional cuando disponga de esa función y seguir el ejemplo del taller para comprobar las respuestas."
+          "text": "Si prefiere consultar el pasaje que respalda cada respuesta, puede trabajar con un cuaderno de Google. Basta el acceso gratuito de una cuenta habilitada. Las fichas permanecen en el cuaderno hasta que las retire. Utilice el material de simulación de este ejercicio y mantenga el cuaderno en privado."
         },
         {
-          "type": "p",
-          "text": "La práctica emplea el texto simulado del ejemplo y no requiere cargar artículos ni documentos de empresas. El contenido que se incorpore a PDF Spaces se procesa en la nube de Adobe."
-        },
-        {
-          "type": "box",
-          "title": "Configuración del espacio",
-          "text": "Asigne al espacio el nombre Contraste. En la descripción, indique que el asistente apoya la comparación de medidas de entrega y recompra mediante fichas simuladas. Para configurarlo, utilice el bloque de instrucciones del apartado 2 del ejemplo."
+          "type": "h3",
+          "text": "Cómo preparar la consulta"
         },
         {
           "type": "step",
-          "text": "1. Abra Acrobat y entre en PDF Spaces. Seleccione Crear un PDF Space."
+          "text": "1. Abra Gemini Notebook y cree un cuaderno en blanco con el nombre Contraste. Si su cuenta carece de acceso, puede continuar con los escenarios del taller."
         },
         {
           "type": "step",
-          "text": "2. En las opciones de contenido, elija Pegar texto copiado. Pegue el bloque de datos simulados del ejemplo y asigne un nombre al espacio."
+          "text": "2. En el apartado de fuentes, elija la opción de pegar texto. Copie el bloque del apartado 3 desde INICIO DEL MATERIAL hasta FIN DEL MATERIAL. Conserve los rótulos de las fichas."
         },
         {
           "type": "step",
-          "text": "3. Al crear o personalizar el asistente, asigne el nombre del ejemplo y añada su descripción. Después incorpore las instrucciones."
+          "text": "3. En el chat del cuaderno, pegue las instrucciones del apartado 2. Añada al final la consulta sobre la recompra antes de enviar el mensaje."
         },
         {
           "type": "step",
-          "text": "4. Guarde y aplique la configuración. Escriba la primera consulta del ejemplo en el panel del asistente."
+          "text": "4. Abra la cita que acompaña la respuesta y localice los recuentos en F2. Si la cita abarca todo el bloque, compruebe las cifras en el apartado Resultado."
         },
         {
           "type": "step",
-          "text": "5. Confronte la respuesta con los datos del caso. Cuando la plataforma ofrezca una referencia de origen, ábrala y compruebe que el pasaje respalda la afirmación."
-        },
-        {
-          "type": "step",
-          "text": "6. Examine las consultas de prueba del taller y mantenga el espacio sin compartir. La práctica no requiere publicar el contenido."
-        },
-        {
-          "type": "p",
-          "text": "La configuración del servicio puede conservar contenido e interacciones. Esta ruta de práctica es opcional y se limita a datos simulados."
+          "text": "5. Repita la consulta en otro cuaderno. Entre las marcas de inicio y fin incluya F1 y F3. Mantenga las mismas instrucciones y compruebe si el asistente reconoce qué datos faltan."
         },
         {
           "type": "internal",
           "key": "asistente-instrucciones",
-          "label": "Abrir las instrucciones de Contraste"
+          "label": "Consultar las instrucciones de Contraste"
         },
         {
           "type": "internal",
           "key": "asistente-material",
-          "label": "Abrir el material para pegar"
+          "label": "Consultar las fichas del ejercicio"
         },
         {
           "type": "link",
-          "label": "Crear un PDF Space y añadir texto",
-          "url": "https://helpx.adobe.com/acrobat/desktop/explore-pdf-spaces/create-pdf-spaces.html"
+          "label": "Abrir Gemini Notebook",
+          "url": "https://notebook.google.com/"
         },
         {
           "type": "link",
-          "label": "Tutorial de Adobe para crear un asistente personalizado",
-          "url": "https://www.adobe.com/learn/acrobat/web/create-custom-ai-agent-pdf-spaces"
+          "label": "Guía para añadir texto como fuente",
+          "url": "https://support.google.com/gemininotebook/answer/16215270?hl=es-419"
         },
         {
           "type": "link",
-          "label": "Disponibilidad de PDF Spaces",
-          "url": "https://helpx.adobe.com/acrobat/desktop/explore-pdf-spaces/pdf-spaces-faq.html"
-        },
-        {
-          "type": "h3",
-          "text": "Del espacio a la respuesta"
+          "label": "Cómo consultar las citas de una respuesta",
+          "url": "https://support.google.com/gemininotebook/answer/16179559?hl=es"
         },
         {
           "type": "box",
-          "title": "Consulta para el asistente de Acrobat",
-          "text": "Con las fichas del espacio, calcule la proporción de recompra de F2 en cada grupo. Cite la ficha que respalda los recuentos y señale si la diferencia permite afirmar un efecto causal."
+          "title": "Consulta sobre la recompra",
+          "text": "¿Qué proporción de las cuentas volvió a comprar en cada grupo? Indique el numerador y el denominador. Cite el pasaje que permite calcular cada porcentaje. ¿Permite esta comparación atribuir la diferencia a la puntualidad de la entrega?"
         },
         {
           "type": "h3",
-          "text": "Solución de referencia"
+          "text": "Qué debe respaldar una cita"
         },
         {
           "type": "p",
-          "text": "La respuesta debe conservar 126 de 180 y 60 de 120, equivalentes al 70 % y al 50 %. La diferencia descriptiva es de 20 puntos porcentuales. La cita debe conducir a F2 y a sus recuentos. Compruebe que el pasaje citado respalde la afirmación completa."
+          "text": "Una cita puede remitir a la ficha correcta y dejar sin fundamento parte de la frase. Imagine que la respuesta dice que entregar a tiempo hizo que la recompra aumentara en 20 puntos porcentuales. El pasaje de F2 permite comprobar la magnitud de la diferencia. Para justificar la expresión \"hizo que\" necesitaríamos una comparación que permitiera descartar otras causas."
         },
         {
           "type": "h3",
-          "text": "Prueba de información ausente"
+          "text": "Una lectura del resultado"
         },
         {
           "type": "p",
-          "text": "Para examinar la ausencia de F2, utilice otro espacio que contenga F1 y F3, con las mismas instrucciones. Abra una conversación independiente y compruebe que F2 no forme parte de sus fuentes. Al preguntar por la tasa de recompra, la respuesta debe reconocer que esas fichas no permiten calcularla. El contraste examina qué ocurre al cambiar el material disponible, sin atribuir ese resultado a un mecanismo interno del modelo."
+          "text": "Entre las cuentas con entregas puntuales volvieron a comprar 126 de 180, el 70 %. Entre las que recibieron el pedido con retraso lo hicieron 60 de 120, el 50 %. La diferencia es de 20 puntos porcentuales. Se desconoce cómo se distribuía la antigüedad de la relación comercial entre los grupos."
         },
         {
           "type": "h3",
-          "text": "Producto que puede conservar como referencia"
+          "text": "Al retirar los registros de pedidos"
         },
         {
           "type": "p",
-          "text": "El espacio reúne las instrucciones y el material simulado para volver a consultar el asistente, según las condiciones de su cuenta. La matriz del taller permite contrastar los resultados. La práctica no requiere compartir el espacio ni conceder acceso a otras personas."
+          "text": "Una encuesta sobre intención de compra y una entrevista sobre la relación con proveedores aportan información sobre la continuidad comercial. Ninguna permite calcular la proporción de cuentas que volvió a comprar. Si aparece un porcentaje, pida el recuento que lo sustenta y regrese a las fuentes."
+        },
+        {
+          "type": "internal",
+          "key": "asistente-matriz",
+          "label": "Examinar la matriz de comparación"
+        },
+        {
+          "type": "internal",
+          "key": "asistente-pruebas",
+          "label": "Consultar las pruebas del asistente"
+        },
+        {
+          "type": "internal",
+          "key": "asistente-local",
+          "label": "Comparar las respuestas sin abrir un chat"
+        }
+      ]
+    },
+    {
+      "key": "asistente-local",
+      "title": "¿Qué cambia al retirar la ficha F2?",
+      "unit": 5,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Puede resolver este caso aquí mismo, sin abrir otro servicio. Un comité desea saber qué proporción de las cuentas volvió a comprar durante los seis meses posteriores al pedido de referencia. Antes de consultar cada respuesta, piense qué dato le permitiría defenderla ante el comité."
+        },
+        {
+          "type": "box",
+          "title": "La estimación del comité",
+          "text": "Una integrante calcula el promedio de los dos porcentajes de recompra y obtiene un 60 %. ¿Representa esa cifra al conjunto de las cuentas?"
+        },
+        {
+          "type": "scenario",
+          "title": "Con los registros de pedidos de F2",
+          "text": "Entre las cuentas con entrega puntual volvieron a comprar 126 de 180. En el grupo con retraso lo hicieron 60 de 120. Las proporciones respectivas son del 70 % y del 50 %. La diferencia de 20 puntos porcentuales describe lo observado. Por sí misma no permite atribuirlo al plazo de entrega."
+        },
+        {
+          "type": "scenario",
+          "title": "El resultado conjunto",
+          "text": "Volvieron a comprar 186 de las 300 cuentas, es decir, el 62 %. El promedio simple del 60 % concede el mismo peso a cada grupo. En realidad, el grupo con entrega puntual representa el 60 % de las cuentas y el grupo con retraso representa el 40 %."
+        },
+        {
+          "type": "scenario",
+          "title": "Con F1 y F3, sin los registros de F2",
+          "text": "F1 recoge la intención de volver a comprar y F3 describe la experiencia con los proveedores. Ninguna indica cuántas cuentas volvieron a comprar. La proporción queda indeterminada. Informar un 0 % equivaldría a afirmar que nadie volvió a comprar."
+        },
+        {
+          "type": "h3",
+          "text": "Una pregunta para el comité"
+        },
+        {
+          "type": "p",
+          "text": "Si creciera la proporción de entregas puntuales y se mantuvieran las tasas de cada grupo, ¿qué ocurriría con la tasa global? El valor subiría por el cambio en la composición de los grupos, incluso si cada tasa permaneciera igual."
+        },
+        {
+          "type": "internal",
+          "key": "asistente-material",
+          "label": "Volver a las fichas del caso"
         },
         {
           "type": "internal",
           "key": "asistente-matriz",
           "label": "Consultar la matriz de referencia"
-        },
-        {
-          "type": "internal",
-          "key": "asistente-pruebas",
-          "label": "Consultar las pruebas de comportamiento"
         }
       ]
     }

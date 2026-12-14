@@ -212,3 +212,19 @@ test('un fallo de consulta inicial no inventa finalización ni exige enviar resp
   for(const r of requests.filter(r=>r.options.method==='POST'))assert.deepEqual(Object.keys(JSON.parse(r.options.body)),['course','unit']);
  });
 });
+
+test('las consultas del directorio y los escenarios de Contraste prescinden de funciones de pago',async()=>{
+ const {assistantHTML}=await import('./aula-ejemplo.js');
+ const html=assistantHTML();
+ const {ejemploAsistente}=await import('./aula-ejemplo-datos.js');
+ assert.deepEqual(contenido.tools.map(t=>t.name),['Semantic Scholar','Open Knowledge Maps','OpenAlex','Crossref','IDEAS de RePEc','PubMed']);
+ for(const id of ['asistente-local','asistente-cuaderno']) assert.ok(html.includes('id="'+id+'"'));
+ for(const id of ['asistente-encargo','asistente-cuaderno']) assert.equal(ejemploAsistente.sections.find(s=>s.key===id).blocks.filter(b=>b.type==='step').length,5);
+ for(const [,id] of html.matchAll(/href="#([\w-]+)"/g)) if(!id.startsWith('unidad-'))assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/186 de las 300 cuentas/);
+ assert.match(html,/62 %/);
+ assert.equal((html.match(/<details>/g)||[]).length,3);
+ assert.doesNotMatch(html+JSON.stringify(contenido)+resourcesHTML(),/Adobe|Acrobat|PDF Spaces|Elicit|Consensus|Litmaps|Perplexity|ResearchRabbit|<input|<form|<textarea/i);
+ assert.equal(Object.keys(contenido.videos).length,4);
+ for(const video of Object.values(contenido.videos))assert.match(video.url,/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+});

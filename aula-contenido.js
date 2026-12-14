@@ -33,10 +33,10 @@ export const contenido = {
             "sauer2023",
             "enholm2022"
           ],
-          "video": "search",
-          "focus": "Examine cómo la formulación de una pregunta orienta los términos de búsqueda.",
+          "video": "causal",
+          "focus": "¿Qué podría influir tanto en la posibilidad de trabajar desde casa como en la decisión de renunciar?",
           "reading_hints": {
-            "sauer2023": "Examine cómo la pregunta orienta las decisiones de una revisión; relacione ese alcance con la comparación del caso.",
+            "sauer2023": "Examine cómo la pregunta orienta las decisiones de una revisión. Relacione ese alcance con la comparación del caso.",
             "enholm2022": "Identifique el resultado organizacional que justificaría una aplicación de IA antes de estimar sus beneficios."
           },
           "time_plan": [
@@ -60,7 +60,7 @@ export const contenido = {
           "demonstration": "El diseño cuantitativo compararía proporciones de renuncia y documentaría la asignación de condiciones. Las entrevistas permitirían examinar cómo se relacionan la autonomía y los turnos con la decisión de permanecer. Si ambos resultados convergieran, podrían fortalecer una interpretación, aunque persistiría la necesidad de examinar los sesgos de selección. El asistente ayuda a organizar estas posibilidades. La elección depende de la pregunta y de la evidencia a la que se pueda acceder.",
           "deepening": "Imagine que las entrevistas destacan la autonomía, mientras que la comparación ajustada no muestra diferencias en renuncias. Examine si existe una contradicción o si cada resultado responde a una pregunta diferente.",
           "reading_locators": {
-            "sauer2023": "Sección 4.2, definición de la pregunta de investigación; decisión 1."
+            "sauer2023": "Sección 4.2, definición de la pregunta de investigación. Decisión 1."
           }
         },
         {
@@ -72,7 +72,7 @@ export const contenido = {
           "steps": [
             "Compare qué trabajos podría omitir cada recorrido. La ausencia en un mapa o en una consulta no equivale a ausencia de literatura.",
             "Examine la demostración escrita y valore qué conceptos corresponden a la población de interés.",
-            "Relacione el uso de Elicit o ResearchRabbit con una búsqueda verificable en las bases de la Biblioteca.",
+            "Busque el título conocido en Semantic Scholar y siga una cita. En Open Knowledge Maps, explore el tema con las palabras \"service recovery\". ¿Qué estudios encuentra por ambos caminos?",
             "Consulte la lectura metodológica y considere cómo comunicaría el procedimiento de búsqueda a otra persona."
           ],
           "question": "¿Qué recorrido de búsqueda elegiría y qué sesgo de cobertura intentaría evitar?",
@@ -83,16 +83,16 @@ export const contenido = {
           "correct": null,
           "feedback": [
             "La búsqueda por relaciones bibliográficas permite explorar una conversación académica a partir de una fuente pertinente. Puede concentrar la revisión en una corriente y dejar fuera trabajos que emplean otro vocabulario o mantienen pocas conexiones con esa referencia.",
-            "La consulta temática amplía la búsqueda más allá del artículo de partida. Su cobertura depende de los términos y de las bases consultadas; una expresión amplia puede recuperar estudios sobre empleados cuando la pregunta se refiere a clientes. Los recorridos pueden contrastarse entre sí."
+            "La consulta temática amplía la búsqueda más allá del artículo de partida. Su cobertura depende de los términos y de las bases consultadas. Una expresión amplia puede recuperar estudios sobre empleados cuando la pregunta se refiere a clientes. Los recorridos pueden contrastarse entre sí."
           ],
-          "worked": "ResearchRabbit permite iniciar una búsqueda con datos bibliográficos, mientras que Elicit admite consultas formuladas como preguntas. Al revisar sus resultados, observe cómo se define la permanencia. Un estudio sobre retención de trabajadores puede compartir vocabulario con otro sobre clientes y responder a una cuestión diferente.",
+          "worked": "En Semantic Scholar puede seguir las citas de un artículo. Open Knowledge Maps agrupa los trabajos que comparten vocabulario. Al comparar los resultados, revise a quiénes se refiere cada estudio. La permanencia de los trabajadores y la de los clientes pueden recibir el mismo nombre en un resumen.",
           "transfer": "¿Qué información del resumen le permitiría decidir si un estudio sobre permanencia de empleados resulta pertinente para una revisión centrada en clientes?",
           "reads": [
             "sauer2023",
             "walters2023"
           ],
-          "video": "rabbit",
-          "focus": "Observe cómo se utiliza una referencia de partida y qué relaciones permite explorar el mapa.",
+          "video": "mapa",
+          "focus": "Examine cómo se forman los grupos y qué términos le permitirían afinar la búsqueda sobre permanencia de clientes.",
           "reading_hints": {
             "sauer2023": "Revise la selección de bases de datos y los criterios de búsqueda para ampliar antecedentes.",
             "walters2023": "Examine por qué una referencia generada necesita comprobación bibliográfica antes de incorporarse a la revisión."
@@ -119,10 +119,10 @@ export const contenido = {
               "activity": "Reflexión sobre la transferencia a una revisión propia."
             }
           ],
-          "demonstration": "Una consulta temática puede combinar (\"complaint handling\" OR \"service recovery\") AND (\"customer retention\" OR \"repurchase intention\"). Esta expresión permite comenzar a explorar el tema, pero aún necesita comprobarse frente a los resultados que recupere. Una búsqueda centrada en recompra observada requeriría otros términos. El recorrido por citas comienza con una referencia comprobada y permite examinar si los trabajos relacionados emplean las mismas medidas. Las coincidencias entre ambos recorridos ayudan a localizar un núcleo de literatura. Las diferencias permiten advertir qué se ha dejado fuera de cada búsqueda.",
+          "demonstration": "En Semantic Scholar, busque \"customer retention\" y elija un estudio que trate las reclamaciones. Abra la lista de trabajos que lo citan. ¿Alguno mide la recompra mediante pedidos posteriores? Compare esa selección con los grupos que aparecen al buscar \"service recovery\" en Open Knowledge Maps. Es posible que un texto sobre la intención de volver a comprar resulte pertinente para estudiar actitudes y quede fuera de una revisión sobre compras observadas. La decisión depende del indicador previsto en la pregunta.",
           "deepening": "Considere qué aporta una red de citas a la exploración de un campo y qué exigiría utilizarla en una revisión sistemática. El mapa ayuda a localizar antecedentes, pero permanece la necesidad de justificar las fuentes consultadas y los criterios de selección.",
           "reading_locators": {
-            "sauer2023": "Sección 4.4, elección de fuentes y términos de búsqueda; sección 4.5, selección de los estudios pertinentes."
+            "sauer2023": "Sección 4.4, elección de fuentes y términos de búsqueda. Sección 4.5, selección de los estudios pertinentes."
           }
         },
         {
@@ -153,8 +153,8 @@ export const contenido = {
             "kievit2013",
             "kapoor2023"
           ],
-          "video": "elicit",
-          "focus": "Observe cómo se vincula una respuesta con su fuente y qué cifras necesitaría comprobar en el estudio.",
+          "video": "grupos",
+          "focus": "Compare lo que ocurre en cada sede con el resultado que se obtiene al reunir los contactos.",
           "reading_hints": {
             "kievit2013": "Revise la sección sobre la paradoja de Simpson y compare el resultado agregado con las tasas por sede.",
             "kapoor2023": "Examine cómo una evaluación puede aprovechar información que no estaría disponible al utilizar el modelo."
@@ -208,17 +208,17 @@ export const contenido = {
           ],
           "correct": null,
           "feedback": [
-            "El recorrido ofrece una visión del constructo antes de decidir sus dimensiones. Puede reunir medidas que no sean comparables; por ello, interesa examinar sus criterios de inclusión y el propósito de cada estudio.",
+            "El recorrido ofrece una visión del constructo antes de decidir sus dimensiones. Puede reunir medidas que no sean comparables. Por ello, interesa examinar sus criterios de inclusión y el propósito de cada estudio.",
             "El recorrido permite profundizar en mecanismos y condiciones que podrían ser diferentes. También puede fragmentar un constructo que la pregunta pretendía estudiar de forma conjunta. La elección requiere justificar qué fenómeno interesa y cómo se observará."
           ],
-          "worked": "La pregunta \"¿Qué definiciones de ausentismo emplean los estudios sobre empresas de servicios?\" permite comenzar una búsqueda sin transmitir información de las entrevistas. Puede acompañarse de una solicitud de referencias para comprobar la respuesta. Si decide consultar Consensus o Elicit, mantenga esa formulación general y examine las fuentes recuperadas. El caso puede desarrollarse con la información incluida en el taller.",
+          "worked": "En PubMed, la consulta \"sickness absence\" AND \"shift work\" permite explorar el ausentismo laboral sin revelar el contenido de las entrevistas. Aplique el filtro \"Free full text\" y consulte los métodos de un estudio. Si los autores cuentan días de ausencia, valore qué cambiaría al contar episodios. Un periodo de cinco días y cinco ausencias de un día suman el mismo tiempo, aunque tienen implicaciones distintas para el hotel.",
           "transfer": "¿Qué implicaciones tendría para su investigación una definición que reúna ausencias por enfermedad y ausencias sin justificación?",
           "reads": [
             "bjelobaba2025",
             "thiebes2021"
           ],
           "video": "search",
-          "focus": "Observe cómo se inicia una búsqueda temática sin incorporar documentos de la investigación.",
+          "focus": "Observe cómo se consulta un tema de salud laboral sin incluir testimonios ni datos del lugar de trabajo.",
           "reading_hints": {
             "bjelobaba2025": "Consulte las recomendaciones sobre privacidad y valore qué información necesita realmente la consulta del caso.",
             "thiebes2021": "Relacione las condiciones de confianza con la responsabilidad del equipo al utilizar un servicio de IA."
@@ -276,8 +276,8 @@ export const contenido = {
             "walters2023",
             "kievit2013"
           ],
-          "video": "gaps",
-          "focus": "Examine cómo una pregunta pendiente se relaciona con los límites de la información que ofrece una fuente.",
+          "video": "search",
+          "focus": "Piense en qué parte de la fuente buscaría la información necesaria para delimitar a quiénes se refiere una afirmación.",
           "reading_hints": {
             "walters2023": "Examine los procedimientos de comprobación de citas y su relación con la trazabilidad de una afirmación.",
             "kievit2013": "Relacione el nivel al que se observan los datos con el alcance de la conclusión."
@@ -327,7 +327,7 @@ export const contenido = {
           "correct": null,
           "feedback": [
             "La continuidad depende de que la revisión detecte los errores y de que aporte una ventaja frente a redactar cada respuesta. Es necesario evaluar el proceso completo, incluida la intervención humana. Diez pruebas no permiten generalizar una frecuencia de error a toda la operación.",
-            "Reducir el alcance evita utilizar la función en la que aparecieron las promesas sin respaldo. La clasificación también puede fallar; esta decisión cambia la tarea que necesita evaluación y no constituye una garantía de desempeño."
+            "Reducir el alcance evita utilizar la función en la que aparecieron las promesas sin respaldo. La clasificación también puede fallar. Esta decisión cambia la tarea que necesita evaluación y no constituye una garantía de desempeño."
           ],
           "worked": "La prueba puede continuar con situaciones simuladas en las que una persona compruebe las condiciones antes de autorizar cada borrador. La aparición de una devolución inventada motivaría revisar la instrucción y repetir la prueba antes de ampliar el uso. Al valorar el beneficio, conviene incluir el trabajo necesario para verificar y corregir las respuestas.",
           "transfer": "¿Qué criterio de utilidad emplearía si la revisión de cada borrador demandara más trabajo que redactar la respuesta?",
@@ -335,8 +335,8 @@ export const contenido = {
             "enholm2022",
             "thiebes2021"
           ],
-          "video": "elicit",
-          "focus": "Observe cómo una búsqueda conduce a referencias que permiten examinar una afirmación.",
+          "video": "causal",
+          "focus": "¿Qué comparación permitiría atribuir un cambio en la calidad de las respuestas al uso del asistente?",
           "reading_hints": {
             "enholm2022": "Revise qué condiciones organizacionales intervienen en el valor de una aplicación, incluido el trabajo de revisión.",
             "thiebes2021": "Examine qué responsabilidades y controles conservaría antes de permitir el envío de una respuesta al cliente."
@@ -388,7 +388,7 @@ export const contenido = {
           ],
           "correct": null,
           "feedback": [
-            "Este producto ayuda cuando el alcance de la pregunta aún necesita delimitación. La formulación de preguntas no demuestra que exista evidencia suficiente para responderlas; corresponde comprobar sus antecedentes.",
+            "Este producto ayuda cuando el alcance de la pregunta aún necesita delimitación. La formulación de preguntas no demuestra que exista evidencia suficiente para responderlas. Corresponde comprobar sus antecedentes.",
             "Este producto ayuda cuando la pregunta está definida y hace falta organizar la comparación. Sin consultar estudios, el esquema contiene campos de extracción y criterios de lectura, no resultados ni referencias comprobadas."
           ],
           "worked": "El encargo puede pedir apoyo para una revisión sobre tiempos de entrega y permanencia de clientes. Se solicitan dos preguntas de investigación, acompañadas de los términos que requieren definición. Conviene precisar que el asistente trabajará con el caso simulado, sin atribuir resultados a empresas. Cuando una pregunta aluda a un posible efecto causal, deberá señalar qué evidencia permitiría evaluarlo. Examine si estas condiciones bastan para comprobar el producto que se obtenga.",
@@ -397,8 +397,8 @@ export const contenido = {
             "sauer2023",
             "bjelobaba2025"
           ],
-          "video": "search",
-          "focus": "Observe cómo se precisa una pregunta antes de consultar los resultados de una búsqueda.",
+          "video": "causal",
+          "focus": "Considere qué otros factores podrían influir en la puntualidad de una entrega y en la decisión de volver a comprar.",
           "reading_hints": {
             "sauer2023": "Revise cómo delimitar una pregunta de revisión antes de elegir términos de búsqueda.",
             "bjelobaba2025": "Consulte las recomendaciones para describir el uso de IA y mantener la responsabilidad sobre las decisiones de investigación."
@@ -424,7 +424,7 @@ export const contenido = {
           "demonstration": "La pregunta \"¿Cómo definen y miden los estudios la relación entre tiempos de entrega y permanencia de clientes?\" orienta una comparación de conceptos y medidas. La tabla que prepare el asistente puede contener la definición de entrega y el resultado de permanencia. Para interpretar esas medidas, necesitará también la unidad de observación y el diseño del estudio. La estructura organiza la lectura, mientras que la existencia de relaciones entre variables debe examinarse en las fuentes.",
           "deepening": "Una revisión centrada en la medición requiere decisiones diferentes de las que corresponden a una estimación de efectos. Examine cómo cambiarían los criterios de selección si el interés pasara de definir permanencia a evaluar una intervención logística.",
           "reading_locators": {
-            "sauer2023": "Sección 4.2, definición de la pregunta de investigación; decisión 1."
+            "sauer2023": "Sección 4.2, definición de la pregunta de investigación. Decisión 1."
           }
         },
         {
@@ -449,14 +449,14 @@ export const contenido = {
             "La respuesta es suficiente cuando el canal está confirmado y la consulta requiere una decisión breve. La justificación debe conservar la referencia al acuerdo aprobado, sin convertir el borrador en una regla.",
             "La comparación facilita revisar el alcance de la regla y puede ser útil para capacitar a quien atiende consultas. Añade información que no siempre necesita el usuario, aunque permite comprobar por qué los 30 días no se aplican al caso presencial."
           ],
-          "worked": "La instrucción puede pedir que se identifique el canal de compra y se aplique el acuerdo aprobado. El plazo correspondiente a las compras presenciales es de 15 días; para las compras en la tienda virtual es de 30 días. Si falta el canal, el asistente debe solicitarlo antes de determinar el plazo. El borrador se trata como una propuesta que no modifica el acuerdo. Esta comprobación utiliza la información simulada del caso y no requiere archivos de una empresa.",
+          "worked": "La instrucción puede pedir que se identifique el canal de compra y se aplique el acuerdo aprobado. El plazo correspondiente a las compras presenciales es de 15 días. Para las compras en la tienda virtual es de 30 días. Si falta el canal, el asistente debe solicitarlo antes de determinar el plazo. El borrador se trata como una propuesta que no modifica el acuerdo. Esta comprobación utiliza la información simulada del caso y no requiere archivos de una empresa.",
           "transfer": "¿Qué respuesta esperaría si una persona indicara que consultó el producto en la web, pero realizó y pagó la compra en la tienda presencial?",
           "reads": [
             "huang2024",
             "thiebes2021"
           ],
-          "video": "elicit",
-          "focus": "Observe cómo se vincula una respuesta con una fuente y considere qué condiciones harían aplicable su contenido al caso.",
+          "video": "search",
+          "focus": "Localice el pasaje que sustenta una afirmación. ¿Cuál sería el equivalente de ese pasaje en el acuerdo sobre devoluciones?",
           "reading_hints": {
             "huang2024": "Relacione la verificación de respuestas con pruebas que controlen las condiciones de aplicación de una regla.",
             "thiebes2021": "Examine qué condiciones permitirían confiar en un asistente sin delegarle la responsabilidad por la respuesta."
@@ -490,7 +490,7 @@ export const contenido = {
           "title": "Preparar una comparación para la revisión",
           "minutes": 40,
           "goal": "Definir campos de comparación que conserven el significado de las medidas de cada estudio.",
-          "concept": "Una tabla de revisión organiza lo que permite conocer cada estudio. Un mismo término puede designar medidas diferentes; por ello, la comparación requiere examinar su definición y su forma de observación antes de reunir resultados.",
+          "concept": "Una tabla de revisión organiza lo que permite conocer cada estudio. Un mismo término puede designar medidas diferentes. Por ello, la comparación requiere examinar su definición y su forma de observación antes de reunir resultados.",
           "case": "Estudio A llama «lealtad» a la intención de volver a comprar, medida en una encuesta a 120 clientes. Estudio B usa la recompra observada durante un año en 300 cuentas. Un borrador reúne ambos resultados bajo «clientes que volvieron».",
           "steps": [
             "Compare lo que observa una encuesta de intención con lo que informa un registro de recompra.",
@@ -508,14 +508,14 @@ export const contenido = {
             "Una matriz común facilita examinar semejanzas y diferencias, siempre que conserve definiciones y unidades. No autoriza a calcular un resultado conjunto con información que el caso no aporta.",
             "Agrupar por medida ayuda cuando la heterogeneidad compromete la interpretación conjunta. La separación debe responder a la pregunta de revisión y conservar los vínculos conceptuales que se puedan fundamentar entre los grupos."
           ],
-          "worked": "La tabla puede dedicar una fila a cada estudio y conservar la definición de lealtad junto con su forma de medición. Para interpretar la comparación, conviene incluir la unidad de observación y el tamaño de la muestra. El periodo de seguimiento requiere una columna propia. En A se consignarían la intención de recompra mediante encuesta y los 120 clientes; el periodo quedaría como \"no especificado\". En B se registrarían la recompra observada durante un año y las 300 cuentas. Cada dato debe poder contrastarse con el estudio al que se atribuye.",
+          "worked": "La tabla puede dedicar una fila a cada estudio y conservar la definición de lealtad junto con su forma de medición. Para interpretar la comparación, conviene incluir la unidad de observación y el tamaño de la muestra. El periodo de seguimiento requiere una columna propia. En A se consignarían la intención de recompra mediante encuesta y los 120 clientes. El periodo quedaría como \"no especificado\". En B se registrarían la recompra observada durante un año y las 300 cuentas. Cada dato debe poder contrastarse con el estudio al que se atribuye.",
           "transfer": "¿Qué inferencia sobre el comportamiento de los clientes resultaría injustificada si una revisión equiparara intención de recompra y recompra observada?",
           "reads": [
             "sauer2023",
             "walters2023"
           ],
-          "video": "rabbit",
-          "focus": "Observe cómo se localizan publicaciones relacionadas y por qué su cercanía en un mapa no garantiza que sus medidas sean comparables.",
+          "video": "mapa",
+          "focus": "Observe si los artículos de un mismo grupo miden la intención de compra o la compra que consta en los registros.",
           "reading_hints": {
             "sauer2023": "Examine las decisiones de síntesis y qué diferencias entre estudios deben conservarse en la comparación.",
             "walters2023": "Revise la comprobación de datos bibliográficos antes de vincular una fila de la tabla con su fuente."
@@ -541,7 +541,7 @@ export const contenido = {
           "demonstration": "A informa intención de recompra mediante una encuesta a 120 clientes, sin precisar el periodo. B informa recompra observada durante un año en 300 cuentas. La matriz conserva esa diferencia y señala que las descripciones no aportan resultados numéricos. Por tanto, no permite calcular una tasa conjunta ni convertir las cuentas en personas. La síntesis puede examinar cómo cada forma de medición representa el concepto de lealtad.",
           "deepening": "Examine si una medida autorreportada y una conducta registrada representan el mismo constructo. Si considera que corresponden a dimensiones relacionadas, precise qué vínculo permitiría analizarlas conjuntamente. La tabla organiza la información, pero la síntesis necesita una justificación conceptual.",
           "reading_locators": {
-            "sauer2023": "Sección 4.6, síntesis de la literatura; decisiones 8 y 9, extracción de información y codificación de los estudios."
+            "sauer2023": "Sección 4.6, síntesis de la literatura. Decisiones 8 y 9, extracción de información y codificación de los estudios."
           }
         },
         {
@@ -571,14 +571,14 @@ export const contenido = {
             "La comparación permite examinar si la respuesta cambia al retirar la información cuantitativa. Requiere comprobar que A no esté disponible en otras fuentes o mecanismos de contexto. Una coincidencia no revela por sí misma cómo se produjo la respuesta.",
             "La condición adicional permite examinar sensibilidad a un cambio de la información, además de la ausencia del dato. Mejora el contraste, pero tampoco establece un mecanismo interno. Las condiciones deben permanecer separadas y las respuestas pueden variar entre repeticiones."
           ],
-          "worked": "Para examinar la ausencia de información pueden compararse dos conversaciones independientes. Una recibe A y B; la otra recibe B. La pregunta y las instrucciones se mantienen. En lo posible, también se conserva el modelo con su configuración. En la segunda condición debe comprobarse que A no figure en otras fuentes accesibles al asistente. Las repeticiones permitirían observar variación en las respuestas, aunque la aparición del 20 % sin A no demostraría por sí misma de dónde procede la cifra.",
+          "worked": "Para examinar la ausencia de información pueden compararse dos conversaciones independientes. Una recibe A y B. La otra recibe B. La pregunta y las instrucciones se mantienen. En lo posible, también se conserva el modelo con su configuración. En la segunda condición debe comprobarse que A no figure en otras fuentes accesibles al asistente. Las repeticiones permitirían observar variación en las respuestas, aunque la aparición del 20 % sin A no demostraría por sí misma de dónde procede la cifra.",
           "transfer": "¿Qué variaciones entre las condiciones podrían explicar un cambio en la respuesta, además de la retirada del dato A?",
           "reads": [
             "kapoor2023",
             "huang2024"
           ],
-          "video": "gaps",
-          "focus": "Examine cómo expresar la falta de evidencia sin convertirla en una afirmación sobre la inexistencia del fenómeno.",
+          "video": "grupos",
+          "focus": "Antes de aceptar un porcentaje, compruebe si conoce el número de pedidos de cada grupo.",
           "reading_hints": {
             "kapoor2023": "Relacione la separación de información entre condiciones con la independencia que requiere una evaluación.",
             "huang2024": "Examine cómo diseñar pruebas ante información insuficiente y qué límites tendría su interpretación."
@@ -624,16 +624,16 @@ export const contenido = {
           "correct": null,
           "feedback": [
             "Con la regla indicada, A cuesta doce unidades y B cuesta diez. La elección está sustentada para esas consultas y ese modelo de costo. Si cada error cuesta dos unidades, A cuesta seis y B mantiene diez.",
-            "La decisión por tipo de consulta requiere información adicional que el resumen no ofrece. Puede ser pertinente cuando la consecuencia de un error depende de su contenido. No invalida el cálculo anterior; señala una limitación del supuesto de costo uniforme."
+            "La decisión por tipo de consulta requiere información adicional que el resumen no ofrece. Puede ser pertinente cuando la consecuencia de un error depende de su contenido. No invalida el cálculo anterior. Señala una limitación del supuesto de costo uniforme."
           ],
-          "worked": "Si c representa el costo de un error, A cuesta 2c + 2 y B cuesta 10. Cuando c es mayor que cuatro, B tiene menor costo; por debajo de ese valor, conviene A. El empate se produce con c igual a cuatro. El cálculo describe las consultas del caso bajo los supuestos indicados. No estima el desempeño futuro ni incorpora los costos de supervisión que hayan quedado fuera del modelo. Diez aciertos en diez respuestas tampoco permiten concluir que no habrá riesgo en otras consultas.",
+          "worked": "Si c representa el costo de un error, A cuesta 2c + 2 y B cuesta 10. Cuando c es mayor que cuatro, B tiene menor costo. Por debajo de ese valor, conviene A. El empate se produce con c igual a cuatro. El cálculo describe las consultas del caso bajo los supuestos indicados. No estima el desempeño futuro ni incorpora los costos de supervisión que hayan quedado fuera del modelo. Diez aciertos en diez respuestas tampoco permiten concluir que no habrá riesgo en otras consultas.",
           "transfer": "¿Qué error sobre un proveedor justificaría suspender ese uso del asistente, aunque el costo promedio pareciera aceptable?",
           "reads": [
             "huang2024",
             "thiebes2021"
           ],
-          "video": "elicit",
-          "focus": "Observe qué resultado ofrece la herramienta y qué revisión corresponde a quien utilizaría esa información.",
+          "video": "grupos",
+          "focus": "Al comparar los asistentes, ¿qué cambia si el denominador incluye las preguntas que quedaron sin respuesta?",
           "reading_hints": {
             "huang2024": "Relacione la evaluación de respuestas con las consecuencias del error y la decisión de abstenerse.",
             "thiebes2021": "Examine quién asumiría las consecuencias de una respuesta y qué revisión requeriría su uso."
@@ -663,7 +663,7 @@ export const contenido = {
           "title": "Preparar una propuesta de uso",
           "minutes": 30,
           "goal": "Delimitar un uso del asistente cuya revisión permanezca a cargo del equipo de investigación.",
-          "concept": "El alcance de un asistente debe corresponder a las funciones que se han examinado y a la evidencia disponible sobre su desempeño. Los casos de este taller permiten discutir un procedimiento de evaluación; no validan una herramienta para cualquier tarea.",
+          "concept": "El alcance de un asistente debe corresponder a las funciones que se han examinado y a la evidencia disponible sobre su desempeño. Los casos de este taller permiten discutir un procedimiento de evaluación. No validan una herramienta para cualquier tarea.",
           "case": "Un grupo estudia reclamos de clientes. Su asistente formula preguntas de revisión, pero al redactar conclusiones añade motivos de abandono que no aparecen en las fuentes. El equipo debe decidir qué función conservar.",
           "steps": [
             "Compare la utilidad de formular preguntas con la de organizar información y examine qué error comprometería cada función.",
@@ -687,8 +687,8 @@ export const contenido = {
             "enholm2022",
             "thiebes2021"
           ],
-          "video": "rabbit",
-          "focus": "Observe cómo el mapa ayuda a ampliar los antecedentes y qué comprobaciones necesita realizar en las fuentes.",
+          "video": "causal",
+          "focus": "Examine qué información haría falta para atribuir el abandono de un cliente a la atención de su reclamación.",
           "reading_hints": {
             "enholm2022": "Relacione la función que se desea conservar con un resultado organizacional que pueda evaluarse.",
             "thiebes2021": "Revise qué responsabilidades permanecerían en el equipo al ampliar el alcance del asistente."
@@ -725,7 +725,7 @@ export const contenido = {
       "url": "https://link.springer.com/article/10.1007/s11846-023-00668-3",
       "platform": "Springer Link",
       "library_url": "https://bd.univalle.edu.co/login?url=https://link.springer.com/",
-      "hint": "Consulte las decisiones sobre formulación de preguntas y selección de estudios. Es una síntesis metodológica para revisiones en gestión; no evalúa una herramienta de IA.",
+      "hint": "Consulte las decisiones sobre formulación de preguntas y selección de estudios. Es una síntesis metodológica para revisiones en gestión. No evalúa una herramienta de IA.",
       "locator": "La sección 4.2 desarrolla la formulación de la pregunta. Las secciones 4.4 y 4.5 abordan la búsqueda y selección de estudios. En la sección 4.6 se examina la síntesis de la literatura.",
       "takeaway": "La delimitación de la pregunta condiciona las decisiones posteriores de la revisión. En el caso de la distribuidora, precisar qué significa permanencia permite valorar si los estudios recuperados responden al problema planteado.",
       "scope": "El artículo ofrece orientación metodológica para revisiones en gestión. Su aportación no demuestra la eficacia de un asistente ni convierte una búsqueda exploratoria en una revisión sistemática.",
@@ -745,7 +745,7 @@ export const contenido = {
       "library_url": "https://bd.univalle.edu.co/login?url=https://link.springer.com/",
       "hint": "Revise los mecanismos que relacionan capacidades de IA y valor empresarial. Esta revisión permite fundamentar una propuesta de uso, pero no estima el beneficio de cualquier adopción.",
       "locator": "Figura 2 y sección 4.3, dedicadas a los efectos de la IA en los procesos y en el desempeño de la organización.",
-      "takeaway": "La revisión relaciona los cambios en procesos con resultados organizacionales. Reducir el trabajo de búsqueda puede ser un efecto inmediato; atribuirle un aumento de permanencia de clientes exige evidencia adicional sobre ese vínculo.",
+      "takeaway": "La revisión relaciona los cambios en procesos con resultados organizacionales. Reducir el trabajo de búsqueda puede ser un efecto inmediato. Atribuirle un aumento de permanencia de clientes exige evidencia adicional sobre ese vínculo.",
       "scope": "El marco permite formular mecanismos que merecen examinarse. No establece un beneficio económico garantizado para cualquier uso de IA.",
       "source_links": [
         {
@@ -761,7 +761,7 @@ export const contenido = {
       "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2013.00513/full",
       "platform": "PubMed Central",
       "library_url": "https://biblioteca.univalle.edu.co/servicios/busquedas/libros-y-revistas-en-formato-electronico-a-c#O-P-Q-R",
-      "hint": "Examine la interpretación de resultados agregados y por grupos. El artículo procede de la psicología; el caso comercial del taller adapta el problema de agregación, sin trasladar resultados empíricos.",
+      "hint": "Examine la interpretación de resultados agregados y por grupos. El artículo procede de la psicología. El caso comercial del taller adapta el problema de agregación, sin trasladar resultados empíricos.",
       "locator": "Sección que define la paradoja de Simpson y figura 1.",
       "takeaway": "Una asociación agregada puede cambiar de dirección al examinar los grupos que la componen. El caso de las sedes comerciales utiliza esa estructura para mostrar por qué una recomendación requiere justificar la población de referencia.",
       "scope": "El caso adapta un problema de agregación. Las cifras del taller no proceden del artículo y la ponderación no identifica por sí misma un efecto causal.",
@@ -784,8 +784,8 @@ export const contenido = {
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10484980/",
       "platform": "PubMed Central",
       "library_url": "https://biblioteca.univalle.edu.co/servicios/busquedas/libros-y-revistas-en-formato-electronico-a-c#O-P-Q-R",
-      "hint": "Examine cómo se comprobaron las referencias generadas. Los errores corresponden a los modelos y condiciones del estudio; no describen el desempeño de todas las herramientas actuales.",
-      "locator": "Métodos, apartado de recopilación y análisis de datos; tabla 4, sobre errores en referencias de trabajos existentes.",
+      "hint": "Examine cómo se comprobaron las referencias generadas. Los errores corresponden a los modelos y condiciones del estudio. No describen el desempeño de todas las herramientas actuales.",
+      "locator": "Métodos, apartado de recopilación y análisis de datos. Tabla 4, sobre errores en referencias de trabajos existentes.",
       "takeaway": "La existencia de un trabajo no garantiza que su referencia sea correcta. Para comprobarla, abra el registro del editor y confronte el título y la autoría con el enlace recibido.",
       "scope": "Los resultados describen los modelos y condiciones estudiados. No representan una tasa de error aplicable a cualquier asistente ni a toda consulta actual.",
       "source_links": [
@@ -807,7 +807,7 @@ export const contenido = {
       "url": "https://link.springer.com/article/10.1007/s12525-020-00441-4",
       "platform": "Springer Link",
       "library_url": "https://bd.univalle.edu.co/login?url=https://link.springer.com/",
-      "hint": "Examine el vínculo entre confianza y condiciones de uso. El marco conceptual ayuda a definir responsabilidades; no certifica el desempeño de una aplicación.",
+      "hint": "Examine el vínculo entre confianza y condiciones de uso. El marco conceptual ayuda a definir responsabilidades. No certifica el desempeño de una aplicación.",
       "locator": "Consulte la tabla 3 sobre los principios de confianza y el apartado que examina las limitaciones de los marcos existentes.",
       "takeaway": "La confianza requiere examinar condiciones de uso y posibles conflictos entre principios. En el caso de proveedores, una reducción del costo promedio puede resultar insuficiente si una equivocación produce un perjuicio que el equipo considera inaceptable.",
       "scope": "Es un marco conceptual para argumentar decisiones. No constituye una certificación de seguridad ni aporta una prueba empírica del asistente del taller.",
@@ -828,7 +828,7 @@ export const contenido = {
       "hint": "Consulte las recomendaciones sobre privacidad y atribución. La lectura permite revisar decisiones del proyecto sin reproducir las pruebas de herramientas ni transferir documentos a servicios de IA.",
       "locator": "Apartado de recomendaciones para el uso ético de IA generativa en investigación y tabla 1.",
       "takeaway": "Las decisiones sobre privacidad y transparencia atraviesan el proceso de investigación. Una declaración de uso debe permitir comprender qué tarea recibió el asistente y qué comprobaciones efectuó el equipo antes de incorporar su aportación.",
-      "scope": "La revisión identifica problemas y formula recomendaciones; no garantiza las condiciones de cada servicio. La lectura se realiza en la plataforma editorial y la práctica utiliza el texto simulado incluido en el taller.",
+      "scope": "La revisión identifica problemas y formula recomendaciones. No garantiza las condiciones de cada servicio. La lectura se realiza en la plataforma editorial y la práctica utiliza el texto simulado incluido en el taller.",
       "source_links": [
         {
           "label": "Texto completo en Springer Link",
@@ -843,7 +843,7 @@ export const contenido = {
       "url": "https://link.springer.com/article/10.1007/s10462-024-10824-0",
       "platform": "Springer Link",
       "library_url": "https://bd.univalle.edu.co/login?url=https://link.springer.com/",
-      "hint": "Consulte la revisión de métodos de verificación y validación. Relacione sus criterios con una prueba del asistente; una evaluación limitada no garantiza su desempeño en otras tareas.",
+      "hint": "Consulte la revisión de métodos de verificación y validación. Relacione sus criterios con una prueba del asistente. Una evaluación limitada no garantiza su desempeño en otras tareas.",
       "locator": "Sección 5.4, sobre pruebas y evaluación estadística.",
       "takeaway": "Una prueba necesita un criterio de corrección y casos que permitan examinar la propiedad buscada. Las respuestas pueden variar aun con entradas iguales. Por ello, el asistente del taller se contrasta con condiciones definidas y se comprueba qué ocurre ante información insuficiente.",
       "scope": "Una batería breve permite detectar fallos en las condiciones examinadas. No aporta una garantía general de comportamiento ni equivale a verificación formal.",
@@ -861,8 +861,8 @@ export const contenido = {
       "url": "https://www.sciencedirect.com/science/article/pii/S2666389923001599",
       "platform": "ScienceDirect",
       "library_url": "https://bd.univalle.edu.co/login?url=https://www.sciencedirect.com/",
-      "hint": "Examine cómo la filtración de información puede alterar una evaluación. El artículo aborda aprendizaje automático; su traslado a conversaciones requiere precisar qué información recibe cada condición.",
-      "locator": "Apartados sobre la taxonomía de filtración de información y las fichas de modelo para detectarla y prevenirla; sección S4 del material complementario.",
+      "hint": "Examine cómo la filtración de información puede alterar una evaluación. El artículo aborda aprendizaje automático. Su traslado a conversaciones requiere precisar qué información recibe cada condición.",
+      "locator": "Apartados sobre la taxonomía de filtración de información y las fichas de modelo para detectarla y prevenirla. Sección S4 del material complementario.",
       "takeaway": "La información disponible durante una evaluación debe corresponder a la afirmación que se desea sostener. Una separación aparente entre condiciones puede conservar datos que favorecen la respuesta. El ejercicio de conversaciones independientes exige comprobar esa separación.",
       "scope": "El artículo estudia aprendizaje automático predictivo. Su aplicación al historial de una conversación es una analogía metodológica del taller, no un resultado empírico de los autores sobre ese asistente.",
       "source_links": [
@@ -879,86 +879,86 @@ export const contenido = {
   },
   "videos": {
     "search": {
-      "title": "Encontrar los trabajos de referencia de un campo",
-      "url": "https://www.youtube.com/watch?v=bb6rox8IrZg",
-      "origin": "Consensus",
-      "support": "https://www.consensus.app/home/resources/learn/",
-      "language": "Inglés",
-      "note": "Observe cómo se formula una búsqueda a partir de un tema y detenga el video cuando aparezcan las referencias. Examine su relación con la consulta. También puede seguir el procedimiento mediante los comentarios del caso."
+      "title": "Búsqueda de antecedentes en Semantic Scholar",
+      "url": "https://www.youtube.com/watch?v=CPofDXrIlzU",
+      "origin": "SIBUS, Universidad de San Martín de Porres",
+      "support": "https://www.semanticscholar.org/product/tutorials",
+      "language": "Español",
+      "note": "Elija una referencia y examine en el resumen cómo se midió el resultado. Si el título sugiere una relación causal, busque qué comparación permitiría defenderla."
     },
-    "gaps": {
-      "title": "Formular preguntas a partir de una revisión",
-      "url": "https://www.youtube.com/watch?v=5LXafSN00IA",
-      "origin": "Consensus",
-      "support": "https://www.consensus.app/home/resources/learn/",
-      "language": "Inglés",
-      "note": "Examine cómo los resultados de una búsqueda orientan una pregunta de investigación. Si una consulta no recupera antecedentes, todavía es necesario comprobar si la estrategia empleada permitió localizarlos."
+    "mapa": {
+      "title": "Un mapa de publicaciones en Open Knowledge Maps",
+      "url": "https://www.youtube.com/watch?v=X1cRelB2dZE",
+      "origin": "CEBE Tutoriales",
+      "support": "https://openknowledgemaps.org/faq",
+      "language": "Español",
+      "note": "Observe los términos que comparten dos grupos del mapa. Pruebe una expresión más precisa y examine qué estudios dejan de aparecer. La cercanía entre dos títulos no implica que sus autores coincidan."
     },
-    "rabbit": {
-      "title": "Primer recorrido de búsqueda con ResearchRabbit",
-      "url": "https://www.youtube.com/watch?v=0jTRDxMS8T8",
-      "origin": "ResearchRabbit",
-      "support": "https://www.researchrabbit.ai/help/tutorials",
-      "language": "Inglés",
-      "note": "La demostración del proveedor muestra cómo iniciar una búsqueda desde una referencia. Puede examinar el procedimiento sin abrir una cuenta ni reproducirlo en la plataforma."
+    "causal": {
+      "title": "Correlación y causalidad",
+      "url": "https://www.youtube.com/watch?v=h01rR3M1OT8",
+      "origin": "Khan Academy en Español",
+      "support": "https://es.khanacademy.org/v/correlation-and-causality",
+      "language": "Español",
+      "note": "Al escuchar la interpretación de una asociación, piense en una circunstancia que pudiera influir en ambas variables. ¿Qué dato buscaría para evaluar esa posibilidad?"
     },
-    "elicit": {
-      "title": "Buscar artículos con Elicit",
-      "url": "https://www.youtube.com/watch?v=UfzE6tCKhj8",
-      "origin": "Elicit",
-      "support": "https://support.elicit.com/en/articles/14757543-getting-started-with-elicit-which-workflow-should-i-use",
+    "grupos": {
+      "title": "La paradoja de Simpson",
+      "url": "https://www.youtube.com/watch?v=sxYrzzy3cq8",
+      "origin": "Mark Liddell, TED-Ed",
+      "support": "https://ed.ted.com/lessons/how-statistics-can-be-misleading-mark-liddell",
       "language": "Inglés",
-      "note": "El video muestra cómo relacionar una búsqueda con las fuentes recuperadas. Aunque la interfaz que encuentre pueda presentar diferencias, el procedimiento permite examinar las referencias de la respuesta."
+      "note": "Antes de conocer la conclusión, compare los porcentajes por grupo con los del conjunto. Examine el peso de cada grupo e identifique qué decisión podría cambiar al reunir los datos."
     }
   },
   "tools": [
     {
-      "name": "Elicit",
-      "url": "https://elicit.com/users/auth?show=signin",
-      "source": "https://support.elicit.com/en/articles/14757543-getting-started-with-elicit-which-workflow-should-i-use",
-      "use": "Para explorar literatura a partir de una pregunta y examinar las referencias de la respuesta.",
-      "example": "¿Qué relación estudia la literatura entre tiempos de entrega y recompra de clientes?",
-      "limit": "El acceso al plan Basic requiere una cuenta gratuita y está sujeto a límites de uso. Si durante el registro aparece la selección de planes, elija Basic o utilice Skip para continuar. Compruebe cada referencia en su fuente."
-    },
-    {
-      "name": "Consensus",
-      "url": "https://consensus.app/",
-      "source": "https://www.consensus.app/home/resources/learn/",
-      "use": "Para explorar preguntas mediante respuestas vinculadas con literatura académica.",
-      "example": "¿Cómo se ha estudiado la relación entre trabajo desde casa y renuncias de empleados?",
-      "limit": "El plan Free ofrece búsquedas y funciones de IA con límites de uso. Cuando se solicite una cuenta, elija el acceso gratuito. Examine las referencias que acompañan cada respuesta."
-    },
-    {
-      "name": "ResearchRabbit",
-      "url": "https://app.researchrabbit.ai/",
-      "source": "https://learn.researchrabbit.ai/en/articles/12865509-researchrabbit-free-tier",
-      "use": "Para explorar relaciones entre publicaciones desde un título o un DOI.",
-      "example": "Use el DOI 10.1007/s10796-021-10186-w como punto de partida para explorar estudios sobre IA y valor empresarial.",
-      "limit": "Con una cuenta en el plan Free puede explorar la búsqueda y los mapas. Los resultados dependen de las referencias de partida y de la cobertura del servicio, por lo que el mapa no representa toda la literatura sobre un tema."
-    },
-    {
-      "name": "Litmaps",
-      "url": "https://app.litmaps.com/",
-      "source": "https://docs.litmaps.com/en/collections/8541861-how-to-use-litmaps",
-      "use": "Para explorar conexiones entre trabajos y ampliar antecedentes por citación.",
-      "example": "Busque el título Trustworthy artificial intelligence y examine qué trabajos aparecen relacionados.",
-      "limit": "El plan Free requiere una cuenta y establece límites para los mapas y los artículos. Las conexiones bibliográficas ayudan a explorar antecedentes, aunque no prueban que los hallazgos de los trabajos se respalden entre sí."
-    },
-    {
       "name": "Semantic Scholar",
       "url": "https://www.semanticscholar.org/",
-      "source": "https://webflow.semanticscholar.org/product/tutorials",
-      "use": "Para buscar literatura con apoyo de IA y explorar sus referencias.",
-      "example": "Localice la revisión de Enholm y sus colaboradores sobre inteligencia artificial y valor empresarial. Examine sus referencias antes de ampliar la búsqueda sobre decisiones de empresa.",
-      "limit": "La búsqueda es gratuita y no requiere iniciar sesión, aunque el acceso al texto completo depende del editor. Antes de incorporar un hallazgo a su trabajo, consulte el estudio y atribúyalo a sus autores."
+      "source": "https://www.semanticscholar.org/product/tutorials",
+      "use": "Siga las citas de un estudio para averiguar qué uso hicieron de sus resultados otros autores.",
+      "example": "Busque \"repurchase intention\" y abra un artículo sobre comercio electrónico. Entre los trabajos que lo citan, elija uno de acceso abierto. ¿Los autores preguntaron a los participantes si volverían a comprar o consultaron el historial de compras?",
+      "limit": "Una cita puede remitir al método de un estudio sin respaldar sus conclusiones."
     },
     {
-      "name": "Perplexity",
-      "url": "https://www.perplexity.ai/",
-      "source": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
-      "use": "Para localizar información en la web y seguir los enlaces hasta la fuente.",
-      "example": "Busque qué organismo publica estadísticas sobre creación de empresas en Colombia; compruebe la respuesta en el portal del organismo.",
-      "limit": "El plan Standard permite buscar sin pago, con límites en algunas funciones. Como los resultados pueden proceder de fuentes de distinta naturaleza, compruebe la información en el sitio de la entidad o del autor correspondiente."
+      "name": "Open Knowledge Maps",
+      "url": "https://openknowledgemaps.org/",
+      "source": "https://openknowledgemaps.org/faq",
+      "use": "Explore un mapa de publicaciones para descubrir qué términos emplean otras disciplinas al estudiar un problema de gestión.",
+      "example": "Escriba \"service recovery\". Abra dos grupos del mapa y compare sus resúmenes. ¿Qué expresión le serviría para buscar estudios sobre la respuesta de una empresa ante una reclamación?",
+      "limit": "La herramienta agrupa registros por afinidad de vocabulario. Dos artículos cercanos en el mapa pueden llegar a conclusiones opuestas."
+    },
+    {
+      "name": "OpenAlex",
+      "url": "https://openalex.org/",
+      "source": "https://help.openalex.org/access/website-basic/",
+      "use": "Compare los resultados de dos búsquedas antes de fijar los términos de una revisión bibliográfica.",
+      "example": "Busque \"employee retention\" y active el filtro de acceso abierto. Repita la consulta con \"turnover intention\". ¿Qué estudios conservaría si su pregunta se refiere a las renuncias que constan en los registros de personal?",
+      "limit": "Sin iniciar sesión, quienes comparten una red disponen de un cupo común de consultas. Si se agota, puede continuar en Semantic Scholar."
+    },
+    {
+      "name": "Crossref",
+      "url": "https://search.crossref.org/",
+      "source": "https://www.crossref.org/community/researchers/",
+      "use": "Compruebe la identidad de una publicación cuando un asistente de IA le sugiera una referencia incompleta.",
+      "example": "Busque \"Hybrid working from home improves retention\" y el apellido Bloom. Abra el enlace del DOI y coteje el título con el que aparece en la revista Nature. ¿Qué parte del título se refiere al desempeño?",
+      "limit": "Un DOI válido permite localizar la publicación. Para atribuirle una conclusión, compruebe el pasaje que la respalda."
+    },
+    {
+      "name": "IDEAS de RePEc",
+      "url": "https://ideas.repec.org/search.html",
+      "source": "https://ideas.repec.org/help.html",
+      "use": "Localice trabajos de economía de la empresa que circulan como documentos de trabajo y también como artículos de revista.",
+      "example": "Busque \"work from home\" productivity Gibbs. Compare la muestra y la definición de productividad en dos registros del mismo equipo. ¿Cuántos estudios independientes aportan evidencia sobre el teletrabajo?",
+      "limit": "Si ambos textos analizan las mismas observaciones, contarlos por separado puede dar un peso excesivo a un resultado."
+    },
+    {
+      "name": "PubMed",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/help/",
+      "use": "Consulte estudios de salud laboral para precisar cómo se mide el ausentismo en una organización.",
+      "example": "Busque \"sickness absence\" AND \"shift work\" y active el filtro \"Free full text\". Elija un artículo y localice la definición de ausencia en el apartado de métodos. ¿Se cuentan episodios o días de ausencia?",
+      "limit": "Dos equipos pueden acumular el mismo número de días de ausencia con una frecuencia de episodios muy diferente."
     }
   ]
 };
