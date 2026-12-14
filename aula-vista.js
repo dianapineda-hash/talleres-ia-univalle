@@ -45,20 +45,55 @@ export function bibliographyHTML(){
 
 const certificationNotice='La certificación está sujeta a los calendarios de formación de IA Hub y a la autorización previa de la Decanatura y de la Vicedecanatura de Investigaciones para cada cohorte.';
 
+const accessPaths={
+ book:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14',
+ award:'M19 8.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM9 8.5l2 2 4-4M8 14.5 6.5 22l5.5-3 5.5 3-1.5-7.5',
+ mail:'M2 5h20v14H2zM2 6l10 7 10-7',
+ arrow:'M4 12h16m-6-6 6 6-6 6'
+};
+function accessIcon(name){
+ return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${accessPaths[name]}"/></svg>`;
+}
+
 function openAccessHTML(id){
  const file=['1','2'].includes(String(id))?'taller-'+id+'.html':'index.html';
  const subject=id?'Solicitud de cuenta para el taller '+id+' de IA':'Solicitud de cuenta para los talleres de IA';
- return `<div class="open-access">
-  <div><strong>Acceso abierto</strong>
-   <p>En esta modalidad no se registra su avance.</p>
-   <p>${certificationNotice}</p>
-   <p>Para consultar las cohortes autorizadas o solicitar una cuenta, escriba a <a href="mailto:ia.hub@correounivalle.edu.co?subject=${encodeURIComponent(subject)}">ia.hub@correounivalle.edu.co</a>.</p>
+ return `<div class="open-access" role="region" aria-label="Acceso y certificación">
+  <div class="access-options">
+   <div>
+    <strong>${accessIcon('book')}Acceso abierto</strong>
+    <p>Puede consultar ${id?'el taller':'ambos talleres'} sin iniciar sesión. En esta modalidad no se registra su avance.</p>
+   </div>
+   <div>
+    <strong>${accessIcon('award')}Certificado de participación</strong>
+    <p>${certificationNotice}</p>
+   </div>
   </div>
-  <a class="button" href="/aula/${file}">Ingresar con mi cuenta</a>
+  <div class="access-actions">
+   <div class="access-contact">
+    ${accessIcon('mail')}
+    <span>Para consultar las cohortes autorizadas o solicitar una cuenta, escriba a <a href="mailto:ia.hub@correounivalle.edu.co?subject=${encodeURIComponent(subject)}">ia.hub@correounivalle.edu.co</a>.</span>
+   </div>
+   <a class="button" href="/aula/${file}">Ingresar con mi cuenta ${accessIcon('arrow')}</a>
+  </div>
  </div>`;
 }
 
-export function headerHTML(user=null,openMode=false,id){return `<header><img src="media/logo-univalle.jpg" alt="Universidad del Valle" width="424" height="51"><nav aria-label="Navegación"><a href="index.html">Inicio</a><a href="taller-1.html">Taller 1</a><a href="taller-2.html">Taller 2</a><a href="#herramientas">Herramientas</a><a href="#biblioteca">Biblioteca</a>${user?.role==='admin'?'<a href="administracion.html">Administración</a>':''}</nav>${user?`<div class="account-bar"><span>${esc(user.name)} <small>Usuario ${esc(user.username)}</small></span><a href="acceso.html?password=1&amp;next=%2Faula%2Findex.html">Mi contraseña</a><button id="logout" class="button-secondary" type="button">Cerrar sesión</button></div>`:''}${openMode?openAccessHTML(id):''}</header>`;}
+export function headerHTML(user=null,openMode=false,id){
+ const current=page=>String(id||'')===page?' aria-current="page"':'';
+ const menu=`<img src="media/logo-univalle.jpg" alt="Universidad del Valle" width="424" height="51">
+  <nav aria-label="Navegación">
+   <a href="index.html"${current('')}>Inicio</a>
+   <a href="taller-1.html"${current('1')}>Taller 1</a>
+   <a href="taller-2.html"${current('2')}>Taller 2</a>
+   <a href="#herramientas">Herramientas</a>
+   <a href="#biblioteca">Biblioteca</a>
+   ${user?.role==='admin'?'<a href="administracion.html">Administración</a>':''}
+  </nav>`;
+ if(openMode)return `<header class="open-header"><div class="open-menu">${menu}</div>${openAccessHTML(id)}</header>`;
+ const account=user?`<div class="account-bar"><span>${esc(user.name)} <small>Usuario ${esc(user.username)}</small></span><a href="acceso.html?password=1&amp;next=%2Faula%2Findex.html">Mi contraseña</a><button id="logout" class="button-secondary" type="button">Cerrar sesión</button></div>`:'';
+ return `<header>${menu}${account}</header>`;
+}
 
 export function footerHTML(openMode=false){
  const notice=openMode
